@@ -36,3 +36,9 @@ Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
 - Bir çalışan ayrılırsa: delete from public.staff where email = 'calisan@ornek.com'; ve Users listesinden sil.
 - Güncelleme gelince config.js dosyanı koru, diğer dosyaları değiştirip klasörü tekrar yükle.
 - IMEI ekranı resmi kayıt sorgusu yapmaz.
+
+## Vitrin paylaşımı
+- Cihazlarım ekranında her cihazın sol üst köşesindeki yeşil paylaş düğmesi WhatsApp'ı açar; kişiyi seçip gönder.
+- Müşteri linke dokununca cihaz.html sayfasında fotoğrafları, model, hafıza, renk, pil sağlığı, garanti, kondisyon ve fiyatı görür. Alış fiyatı ve IMEI gösterilmez.
+- Sayfadaki "WhatsApp'tan yaz" ve "Ara" düğmeleri Profil'deki işletme telefonunu kullanır.
+- Kurulumda paylasim.sql dosyasını SQL Editor'de bir kez çalıştır (veritabani.sql içinde de var). cihaz.html dosyasını diğer dosyalarla birlikte yükle.

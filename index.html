@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="75c83ad64048">
+<meta name="tk-build" content="0a36aa2342b8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -592,6 +592,7 @@ Object.assign(Component.prototype, {
     h('div', { style: { fontSize: 11, color: '#55555e', minHeight: 14 } }, [gb(d.storage), d.color].filter(Boolean).join(' · ')),
     window.TEKNIK_DEVINFO(d) ? h('div', { style: { fontSize: 11, color: '#3b1486', fontWeight: 700 } }, window.TEKNIK_DEVINFO(d)) : null,
     h('div', { style: { fontSize: 14, fontWeight: 800 } }, tl(d.soldAt ? d.soldFor || d.price : d.price)),
+    d.soldAt ? null : h('button', { key: 'share', onClick: () => window.TEKNIK_SHARE(d), style: { ...BTN, minHeight: 42, background: '#1f9d55', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 } }, window.TEKNIK_SHAREICON(18, '#fff'), 'Müşteriye WhatsApp ile gönder'),
     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } }, d.soldAt ? pill(day(d.soldAt), '#e4dbfa', '#3b1486') : [pill('Stokta', '#d8f0df', '#0f5128'), pill('Satılık', '#ececf1', '#33333b')]),
     h('div', { style: { fontSize: 10, color: '#55555e' } }, d.note || 'Kondisyon yok'),
     h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_OWN(d) && !d.soldAt ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
@@ -605,7 +606,7 @@ Object.assign(Component.prototype, {
     h('span', { style: { position: 'relative', flex: 1, minHeight: 0, width: '100%', borderRadius: 9, overflow: 'hidden', background: '#e8e8ee', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, this.slides(d), h('span', { style: { pointerEvents: 'none', position: 'absolute', left: 3, bottom: 3, background: '#fff', borderRadius: 7, padding: '0 5px', fontSize: 8, fontWeight: 700 } }, d.soldAt ? 'Satıldı' : 'Vitrinde')),
     h('span', { style: { ...line, fontSize: 11, fontWeight: 800, flex: 'none' } }, d.name),
     h('span', { style: { ...line, fontSize: 9, color: '#55555e', flex: 'none' } }, [gb(d.storage), d.color].filter(Boolean).join(' · ')), window.TEKNIK_DEVINFO(d) ? h('span', { style: { ...line, fontSize: 9, color: '#3b1486', fontWeight: 700, flex: 'none' } }, window.TEKNIK_DEVINFO(d)) : null,
-    h('span', { style: { fontSize: 12, fontWeight: 800, flex: 'none' } }, tl(d.soldAt ? d.soldFor || d.price : d.price)), this.state.delAsk === d.id ? h('button', { 'aria-label': d.name + ' sil', 'data-delbtn': 1, onPointerDown: (e) => e.stopPropagation(), onClick: (e) => { e.stopPropagation(); if (!this.state.delSure) return this.setState({ delSure: true }); this.setState({ delAsk: null, delSure: false }); this.put({ devices: x.devices.filter((y) => y.id !== d.id), sales: x.sales.filter((s) => !((s.items || []).length && s.items.every((i) => i.id === d.id))), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }); }, style: { position: 'absolute', top: 4, right: 4, zIndex: 3, border: 0, borderRadius: 10, padding: '5px 10px', fontSize: 11, fontWeight: 800, background: '#a32014', color: '#fff', fontFamily: 'inherit' } }, this.state.delSure ? 'Emin misin?' : 'Sil') : null); };
+    h('span', { style: { fontSize: 12, fontWeight: 800, flex: 'none' } }, tl(d.soldAt ? d.soldFor || d.price : d.price)), !d.soldAt && this.state.delAsk !== d.id ? h('button', { 'aria-label': d.name + ' WhatsApp ile paylaş', 'data-share': 1, onClick: (e) => { e.stopPropagation(); window.TEKNIK_SHARE(d); }, style: { position: 'absolute', top: 7, left: 7, zIndex: 2, width: 30, height: 30, border: 0, borderRadius: 15, padding: 0, background: 'rgba(255,255,255,.94)', boxShadow: '0 2px 8px rgba(0,0,0,.22)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, window.TEKNIK_SHAREICON(15, '#1f9d55')) : null, this.state.delAsk === d.id ? h('button', { 'aria-label': d.name + ' sil', 'data-delbtn': 1, onPointerDown: (e) => e.stopPropagation(), onClick: (e) => { e.stopPropagation(); if (!this.state.delSure) return this.setState({ delSure: true }); this.setState({ delAsk: null, delSure: false }); this.put({ devices: x.devices.filter((y) => y.id !== d.id), sales: x.sales.filter((s) => !((s.items || []).length && s.items.every((i) => i.id === d.id))), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }); }, style: { position: 'absolute', top: 4, right: 4, zIndex: 3, border: 0, borderRadius: 10, padding: '5px 10px', fontSize: 11, fontWeight: 800, background: '#a32014', color: '#fff', fontFamily: 'inherit' } }, this.state.delSure ? 'Emin misin?' : 'Sil') : null); };
    const grid = (key, list) => h('div', { key, style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6, flex: 'none' } }, list.map(square));
    const chosen = x.devices.find((d) => d.id === this.state.cust);
    if (chosen) body.push(btn('‹ Tüm cihazlar', () => this.setState({ slide: {}, cust: null, ask: null })), card(chosen));
@@ -1000,6 +1001,14 @@ Object.assign(Component.prototype, {
   return out;
  };
  window.TEKNIK_DEVCHECK = (f) => { if (!f.brand) return 'Marka seçin.'; if (f.gar === 'var') { const g = Number(f.garay); if (!g) return 'Garanti ay sayısını girin.'; if (g > 120) return 'Garanti süresi en fazla 120 ay olabilir.'; } if (window.TEKNIK_ISIPH(f) && f.pil) { const p = Number(f.pil); if (p < 1 || p > 100) return 'Pil sağlığı 1 ile 100 arasında olmalı.'; } return ''; };
+ window.TEKNIK_SHARELINK = (d) => new URL('cihaz.html?id=' + encodeURIComponent(d.id), location.href.split('?')[0].split('#')[0]).href;
+ window.TEKNIK_SHARE = (d) => {
+  const link = window.TEKNIK_SHARELINK(d);
+  const info = [d.name, d.storage, d.color].filter(Boolean).join(' · ') + (d.price && !d.soldAt ? ' · ' + Number(d.price).toLocaleString('tr-TR') + ' ₺' : '');
+  const url = 'https://wa.me/?text=' + encodeURIComponent(info + '\nFotoğraflar ve detaylar: ' + link);
+  const w = window.open(url, '_blank'); if (!w) location.href = url;
+ };
+ window.TEKNIK_SHAREICON = (size, color) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13' }));
  window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0 });
  window.TEKNIK_DEVINFO = (d) => [d.pil ? 'Pil %' + d.pil : '', d.garanti ? 'Garanti ' + d.garanti + ' ay' : d.garanti === 0 ? 'Garanti yok' : ''].filter(Boolean).join(' · ');
  window.TEKNIK_DEVFIELDS = (app, f, checks) => {
@@ -1375,7 +1384,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="75c83ad64048";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="0a36aa2342b8";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
@@ -1387,7 +1396,7 @@ var all=function(){return [].slice.call(document.querySelectorAll('[data-dev][da
 var key=function(el){return el.getAttribute('data-dev')};
 var clear=function(){[].slice.call(document.querySelectorAll('[data-dev]')).forEach(function(el){el.style.transition='none';el.style.transform='';el.style.zIndex='';el.style.boxShadow='';el.style.opacity=''});t=null;on=false;busy=false;moved=false};
 var abort=function(){clearTimeout(timer);if(on)clear();t=null};
-window.addEventListener('touchstart',function(e){if(busy)return;abort();var el=e.target.closest&&e.target.closest('[data-dev]');if(!el||e.touches.length!==1||(e.target.closest('[data-delbtn]')))return;grp=el.getAttribute('data-grp');t=el;start={x:e.touches[0].clientX,y:e.touches[0].clientY};
+window.addEventListener('touchstart',function(e){if(busy)return;abort();var el=e.target.closest&&e.target.closest('[data-dev]');if(!el||e.touches.length!==1||(e.target.closest('[data-delbtn],[data-share]')))return;grp=el.getAttribute('data-grp');t=el;start={x:e.touches[0].clientX,y:e.touches[0].clientY};
 timer=setTimeout(function(){on=true;moved=false;var shown=all().filter(function(x){return x.offsetWidth}).map(function(x){return{el:x,r:x.getBoundingClientRect()}}).sort(function(a,b){return a.r.top-b.r.top||a.r.left-b.r.left});slots=shown.map(function(x){return x.r});keys=shown.map(function(x){return key(x.el)});now=keys.slice();
 shown.forEach(function(x){x.el.style.transition=x.el===t?'box-shadow .15s':'transform .22s ease'});Object.assign(t.style,{zIndex:'5',opacity:'0.92',transform:'scale(1.06)',boxShadow:'0 14px 30px rgba(30,25,60,.3)'});if(navigator.vibrate)navigator.vibrate(15)},450)},{passive:true});
 window.addEventListener('touchmove',function(e){if(!t||busy)return;var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-start.x,dy=y-start.y;if(!on){if(Math.abs(dx)>10||Math.abs(dy)>10)abort();return}

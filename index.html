@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="5595d0856fe8">
+<meta name="tk-build" content="29a483747274">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -152,7 +152,7 @@ money(v) { return String(v || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 goBack() {
  const t = this.state;
  if (t.page === 'muhcihaz' && !t.cust && (t.form || {}).pick) return this.setState({ form: {}, err: '' });
- if (t.page) return this.setState(t.cust ? { cust: null, form: {}, err: '' } : { page: t.page === 'muhcihaz' ? 'muhasebe' : null, err: '' });
+ if (t.page) return this.setState(t.cust ? { cust: null, form: {}, err: '' } : { page: t.page === 'muhcihaz' && window.TEKNIK_ACCFULL() ? 'muhasebe' : null, err: '' });
  if (t.scanning) return this.setState({ scanning: false });
  if (t.paying) return this.setState({ paying: false });
  if (t.formOpen) return this.leaveForm();
@@ -674,15 +674,15 @@ Object.assign(Component.prototype, {
    body.push(h('div', { key: 'note', style: { fontSize: 11, color: '#55555e', lineHeight: 1.5 } }, 'Resmi kayıt durumu (yurt içi / yurt dışı, çalıntı vb.) bu uygulamadan sorgulanamıyor.'));
   }
   if (p === 'muhasebe') {
-   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt);
+   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt && window.TEKNIK_OWN(d));
    const box = (title, count, money, profit, bg, go) => h('button', { key: title, 'aria-label': title + ' muhasebesi', onClick: go, style: { border: 0, borderRadius: 18, background: bg, padding: '14px 12px', minHeight: 150, display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left', fontFamily: 'inherit', color: '#0d0d12', minWidth: 0, boxShadow: '0 4px 12px rgba(30,25,60,.08)' } }, h('span', { style: { fontSize: 16, fontWeight: 800 } }, title), h('span', { style: { fontSize: 11, color: '#44444c' } }, count), h('span', { style: { marginTop: 'auto', fontSize: 11, color: '#44444c' } }, 'Toplam para'), h('span', { style: { fontSize: 18, fontWeight: 800 } }, tl(money)), h('span', { style: { fontSize: 11, fontWeight: 700, color: '#0f5128' } }, 'Net kâr ' + tl(profit)));
    body.push(h('div', { key: 'two', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 } },
-    box('Teknik', paid.length + ' ödemesi alınan servis', sum(paid, (r) => r.price), sum(paid, (r) => r.price - r.cost - fee(r.price, r.method)), '#e4dbfa', () => { this.home(); this.setState({ acc: 'main', accSel: null }); }),
+    (window.TEKNIK_ACCFULL() ? box : () => null)('Teknik', paid.length + ' ödemesi alınan servis', sum(paid, (r) => r.price), sum(paid, (r) => r.price - r.cost - fee(r.price, r.method)), '#e4dbfa', () => { this.home(); this.setState({ acc: 'main', accSel: null }); }),
     box('Cihaz', sold.length + ' satılan cihaz', sum(sold, (d) => d.soldFor || d.price), sum(sold, (d) => (d.soldFor || d.price) - d.cost - fee(d.soldFor || d.price, d.soldMethod || (x.sales.find((s) => s.items.some((i) => i.id === d.id)) || {}).method)), '#d8f0df', () => this.open('muhcihaz'))));
   }
   if (p === 'muhcihaz') {
    const saleOf = (d) => x.sales.find((s) => s.items.some((i) => i.id === d.id));
-   const sold = x.devices.filter((d) => d.soldAt).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
+   const sold = x.devices.filter((d) => d.soldAt && window.TEKNIK_OWN(d)).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
    const d = sold.find((y) => y.id === this.state.cust);
    if (d) {
     const way = f.way || d.way;
@@ -966,7 +966,7 @@ Object.assign(Component.prototype, {
  };
 
  // ---- roles: who sees which part of the app (kept in the shared database as x:team) ----
- const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa'], ['kasam', 'Kendi kasası'], ['aksesuar', 'Aksesuar']];
+ const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['muhcihaz', 'Muhasebe (sadece cihaz)'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa'], ['kasam', 'Kendi kasası'], ['aksesuar', 'Aksesuar']];
  const CAPS = [['iptal', 'Kayıt iptal etme'], ['teknik', 'Arıza tespiti ve onarım'], ['servisPara', 'Servis ücret ve ödemeleri'], ['maliyet', 'Maliyet ve kâr görme'], ['cihazSil', 'Vitrin cihazı silme']];
  const ROLES = { teknisyen: ['Teknisyen', ['stok'], ['iptal', 'teknik', 'servisPara']], onburo: ['Ön büro', ['onburo', 'cihaz', 'kasam'], []], yonetici: ['Yönetici', AREAS.map((a) => a[0]), CAPS.map((c) => c[0])], ozel: ['Özel', null, null] };
  const capsOf = (t) => (t && t.caps) || (ROLES[t && t.role] || [])[2] || [];
@@ -1170,16 +1170,19 @@ Object.assign(Component.prototype, {
  window.TEKNIK_OWN = (d) => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (!!d && d.by === userOf(session.email));
  window.TEKNIK_COSTFIELD = () => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (mine().allow || []).includes('kasam');
  window.TEKNIK_CAP = (c) => !session || isAdmin() || capsOf(mine()).includes(c);
+ window.TEKNIK_ACCFULL = () => !session || isAdmin() || (mine().allow || []).includes('openAcc');
  window.TEKNIK_CAN = (k) => {
   k = PAGE_KEY[k] || k;
   if (!session || ['openForm', 'openService'].includes(k) || !AREAS.concat([['teknisyen']]).some((a) => a[0] === k)) return true;
   if (isAdmin()) return true;
   if (k === 'teknisyen') return false;
   if (k === 'kasa') return (mine().allow || []).some((a) => a === 'kasa' || a === 'kasam');
+  if (k === 'openAcc') return (mine().allow || []).some((a) => a === 'openAcc' || a === 'muhcihaz');
   return (mine().allow || []).includes(k);
  };
  const open0 = Component.prototype.open;
  Component.prototype.open = function (page) {
+  if (page === 'muhasebe' && !window.TEKNIK_ACCFULL()) page = 'muhcihaz';
   if (page && !window.TEKNIK_CAN(page)) return;
   if (page === 'teknisyen') this.loadStaff();
   return open0.apply(this, arguments);
@@ -1342,7 +1345,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="5595d0856fe8";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="29a483747274";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,30000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

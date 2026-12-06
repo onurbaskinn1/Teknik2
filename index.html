@@ -909,7 +909,7 @@ Object.assign(Component.prototype, {
    this.base = {}; this.cursor = null; this.ready = false; this.setState({ sync: 'loading', records: [], edits: {}, extra: { layout: store.get('tk-layout') || {} } });
    try {
     const ok = await api('rpc/is_staff', { method: 'POST', body: '{}' });
-    if (ok !== true) { this.logout(); return this.setState({ loginError: 'Bu e-posta çalışan listesinde yok.' }); }
+    if (ok !== true) { this.logout(); return this.setState({ loginError: 'Bu kullanıcı çalışan listesinde yok.' }); }
     await this.pull(); this.ready = true; this.setState({ sync: 'ok' }, () => this.flush());
    } catch (e) {
     if (e.status === 401 || e.status === 403 || e.message === 'auth') { this.logout(); }
@@ -920,8 +920,8 @@ Object.assign(Component.prototype, {
   logout() { session = null; store.set('tk-session', null); this.ready = false; this.base = {}; this.busy = false; this.setState({ sync: 'login', records: [], edits: {}, extra: {}, page: null, sel: null, listOpen: false, formOpen: false, acc: '' }); },
   async login(email, password) {
    this.setState({ loginError: '', loginBusy: true });
-   try { await auth('password', { email: email.trim(), password }); this.setState({ loginBusy: false }); this.connect(); }
-   catch (e) { this.setState({ loginBusy: false, loginError: e.status ? 'E-posta veya şifre hatalı.' : 'Bağlantı kurulamadı.' }); }
+   const id = email.trim().toLowerCase().replace(/\s+/g, ''); try { await auth('password', { email: id.includes('@') ? id : id + '@teknik2.com', password }); this.setState({ loginBusy: false }); this.connect(); }
+   catch (e) { this.setState({ loginBusy: false, loginError: e.status ? 'Kullanıcı adı veya şifre hatalı.' : 'Bağlantı kurulamadı.' }); }
   },
   importBackup(text) {
    let b; try { b = JSON.parse(text); if (!Array.isArray(b.records)) throw 0; } catch (e) { return this.setState({ err: 'Yedek metni okunamadı. Tamamını yapıştırın.' }); }
@@ -944,12 +944,12 @@ Object.assign(Component.prototype, {
   const s = this.state;
   if (s.sync === 'setup') return screen(title, h('p', { style: { margin: 0, textAlign: 'center' } }, 'Kurulum tamamlanmadı: config.js dosyasına Supabase adresini ve anahtarını yazın.'));
   if (s.sync === 'offline') return screen(title, h('p', { role: 'status', style: { margin: 0, textAlign: 'center' } }, 'Sunucuya bağlanılamıyor, tekrar deneniyor...'));
-  if (s.sync === 'login') return screen(title, h('form', { onSubmit: (e) => { e.preventDefault(); const f = e.target.elements; this.login(f.email.value, f.password.value); }, style: { display: 'flex', flexDirection: 'column', gap: 12 } }, field('E-posta', { name: 'email', type: 'email', autoComplete: 'username', required: true }), field('Şifre', { name: 'password', type: 'password', autoComplete: 'current-password', required: true }), h('button', { disabled: s.loginBusy, style: { height: 50, border: 0, borderRadius: 14, background: '#111114', color: '#fff', font: '700 16px -apple-system,sans-serif' } }, s.loginBusy ? 'Giriş yapılıyor...' : 'Giriş yap')), h('div', { role: 'alert', style: { color: '#8f1c11', fontSize: 13, fontWeight: 700, textAlign: 'center' } }, s.loginError || ''));
+  if (s.sync === 'login') return screen(title, h('form', { onSubmit: (e) => { e.preventDefault(); const f = e.target.elements; this.login(f.email.value, f.password.value); }, style: { display: 'flex', flexDirection: 'column', gap: 12 } }, field('Kullanıcı adı', { name: 'email', type: 'text', autoComplete: 'username', autoCapitalize: 'none', autoCorrect: 'off', required: true }), field('Şifre', { name: 'password', type: 'password', autoComplete: 'current-password', required: true }), h('button', { disabled: s.loginBusy, style: { height: 50, border: 0, borderRadius: 14, background: '#111114', color: '#fff', font: '700 16px -apple-system,sans-serif' } }, s.loginBusy ? 'Giriş yapılıyor...' : 'Giriş yap')), h('div', { role: 'alert', style: { color: '#8f1c11', fontSize: 13, fontWeight: 700, textAlign: 'center' } }, s.loginError || ''));
   if ((s.extra || {}).layout && (s.extra.layout.order || s.extra.layout.hidden)) store.set('tk-layout', s.extra.layout);
   return render.call(this);
  };
  window.TEKNIK_PROFILE = (app) => [
-  h('div', { key: 'who', style: { fontSize: 12, color: '#55555e', paddingTop: 8 } }, 'Giriş yapan: ' + ((session || {}).email || '')),
+  h('div', { key: 'who', style: { fontSize: 12, color: '#55555e', paddingTop: 8 } }, 'Giriş yapan: ' + String((session || {}).email || '').replace('@teknik2.com', '')),
   h('textarea', { key: 'imp', 'aria-label': 'Yedek metni', placeholder: 'Eski uygulamadan kopyaladığın yedek metnini buraya yapıştır', value: (app.state.form || {}).backup || '', onChange: (e) => { const v = e.target.value; app.setState((st) => ({ form: { ...st.form, backup: v } })); }, style: { minHeight: 80, border: '1px solid #d4d4dc', borderRadius: 12, padding: 10, flex: 'none' } }),
   btn('Yedeği içe aktar', () => app.importBackup((app.state.form || {}).backup || '')),
   btn('Çıkış yap', () => { if (app.state.sync === 'error') return app.setState({ err: 'Kaydedilmemiş bilgi var. Bağlantı gelince tekrar deneyin.' }); app.logout(); }, 'red')

@@ -30,7 +30,7 @@ export function page({ title, desc, image, url, target, site }) {
 ${meta}
 <meta name="description" content="${esc(desc)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${esc(target.replace(/[^/]*$/, ''))}icon.png">
+<link rel="icon" href="${esc(target.replace(/[^/]*$/, ''))}icon-192.png?v=2">
 <script>location.replace(${JSON.stringify(target)});</script>
 </head>
 <body style="font-family:-apple-system,system-ui,sans-serif;background:#f1f1f5;text-align:center;padding:40px 20px">

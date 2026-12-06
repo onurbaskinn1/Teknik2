@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="11b3ae27045d">
+<meta name="tk-build" content="db44915fe443">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -590,7 +590,7 @@ Object.assign(Component.prototype, {
     h('div', { style: { fontSize: 14, fontWeight: 800 } }, tl(d.soldAt ? d.soldFor || d.price : d.price)),
     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } }, d.soldAt ? pill(day(d.soldAt), '#e4dbfa', '#3b1486') : [pill('Stokta', '#d8f0df', '#0f5128'), pill('Satılık', '#ececf1', '#33333b')]),
     h('div', { style: { fontSize: 10, color: '#55555e' } }, d.note || 'Kondisyon yok'),
-    h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_CAP('maliyet') ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
+    h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_OWN(d) ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
     list.length < 8 ? picker('Fotoğraf ekle (' + list.length + '/8)', (urls) => this.addPics(d.id, urls), { minHeight: 32, fontSize: 11, marginTop: 'auto' }) : null,
     cur ? this.confirmBtn('ph' + cur, 'Bu fotoğrafı sil', () => { this.put({ [cur]: '', devices: x.devices.map((y) => y.id === d.id ? { ...y, photos: list.filter((k) => k !== cur) } : y) }); this.setState({ slide: {} }); }) : null,
     d.soldAt ? null : h('button', { onClick: () => { this.open('satis'); this.setState({ form: { cart: { [d.id]: 1 } } }); }, style: { ...BTN, minHeight: 32, background: '#146c34', color: '#fff', fontSize: 12 } }, 'Sat'),
@@ -606,7 +606,7 @@ Object.assign(Component.prototype, {
    if (chosen) body.push(btn('‹ Tüm cihazlar', () => this.setState({ slide: {}, cust: null, ask: null })), card(chosen));
    else {
    body.push(stats([['Satışta', on.length], ['Vitrin değeri', tl(sum(on, (d) => d.price))], ['Satılan', sold.length]]), btn(f.adding ? 'Ekleme formunu kapat' : '+ Vitrine cihaz ekle', () => this.setState((st) => ({ form: { adding: !st.form.adding }, err: '' })), 'dark', 'toggle'));
-   if (f.adding) body.push((f.photos || []).length ? h('div', { key: 'prev', style: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6, flex: 'none' } }, f.photos.map((url, n) => h('button', { key: n, 'aria-label': 'Seçilen fotoğraf ' + (n + 1) + ' kaldır', onClick: () => this.setState((st) => ({ form: { ...st.form, photos: st.form.photos.filter((_, m) => m !== n) } })), style: { position: 'relative', border: 0, padding: 0, aspectRatio: '1 / 1', borderRadius: 10, overflow: 'hidden', background: '#e8e8ee' } }, h('img', { src: url, alt: '', style: { width: '100%', height: '100%', objectFit: 'cover' } }), h('span', { style: { position: 'absolute', right: 3, top: 3, background: '#fff', borderRadius: 8, padding: '0 6px', fontSize: 12, fontWeight: 800 } }, '×')))) : null, picker('Fotoğraf ekle (' + (f.photos || []).length + '/8)', (urls) => this.setState((st) => ({ form: { ...st.form, photos: (st.form.photos || []).concat(urls).slice(0, 8) }, err: '' }))), this.field('name', 'Model', false, 'Örn. iPhone 14 Pro Max'), h('div', { key: 'cs', style: { display: 'flex', gap: 16 } }, checks), this.field('storage', 'Hafıza', false, 'Örn. 128'), this.field('color', 'Renk', false, 'Örn. Derin Mor'), this.field('note', 'Kondisyon', false, 'Örn. Çiziksiz'), this.field('imei', 'IMEI (isteğe bağlı)', true), ...(window.TEKNIK_CAP('maliyet') ? [this.field('cost', 'Alış fiyatı (₺)', true)] : []), this.field('price', 'Satış fiyatı (₺)', true), btn('Vitrine ekle', () => { if (!(f.name || '').trim() || !f.price) return fail('Model ve satış fiyatı girin.'); const id = uid(); const keys = (f.photos || []).map(() => 'photo-' + id + '-' + uid()); this.put({ devices: [{ id, photos: keys, name: f.name.trim(), state: f.state || 'İkinci el', storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: Number(f.cost || 0), price: Number(f.price) }, ...x.devices], ...Object.fromEntries(keys.map((k, n) => [k, f.photos[n]])) }); this.setState({ form: {} }); }, 'green'));
+   if (f.adding) body.push((f.photos || []).length ? h('div', { key: 'prev', style: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6, flex: 'none' } }, f.photos.map((url, n) => h('button', { key: n, 'aria-label': 'Seçilen fotoğraf ' + (n + 1) + ' kaldır', onClick: () => this.setState((st) => ({ form: { ...st.form, photos: st.form.photos.filter((_, m) => m !== n) } })), style: { position: 'relative', border: 0, padding: 0, aspectRatio: '1 / 1', borderRadius: 10, overflow: 'hidden', background: '#e8e8ee' } }, h('img', { src: url, alt: '', style: { width: '100%', height: '100%', objectFit: 'cover' } }), h('span', { style: { position: 'absolute', right: 3, top: 3, background: '#fff', borderRadius: 8, padding: '0 6px', fontSize: 12, fontWeight: 800 } }, '×')))) : null, picker('Fotoğraf ekle (' + (f.photos || []).length + '/8)', (urls) => this.setState((st) => ({ form: { ...st.form, photos: (st.form.photos || []).concat(urls).slice(0, 8) }, err: '' }))), this.field('name', 'Model', false, 'Örn. iPhone 14 Pro Max'), h('div', { key: 'cs', style: { display: 'flex', gap: 16 } }, checks), this.field('storage', 'Hafıza', false, 'Örn. 128'), this.field('color', 'Renk', false, 'Örn. Derin Mor'), this.field('note', 'Kondisyon', false, 'Örn. Çiziksiz'), this.field('imei', 'IMEI (isteğe bağlı)', true), ...(window.TEKNIK_COSTFIELD() ? [this.field('cost', 'Alış fiyatı (₺)', true)] : []), this.field('price', 'Satış fiyatı (₺)', true), btn('Vitrine ekle', () => { if (!(f.name || '').trim() || !f.price) return fail('Model ve satış fiyatı girin.'); const id = uid(); const keys = (f.photos || []).map(() => 'photo-' + id + '-' + uid()); this.put({ devices: [{ id, by: window.TEKNIK_ME(), photos: keys, name: f.name.trim(), state: f.state || 'İkinci el', storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: Number(f.cost || 0), price: Number(f.price) }, ...x.devices], ...Object.fromEntries(keys.map((k, n) => [k, f.photos[n]])) }); this.setState({ form: {} }); }, 'green'));
    body.push(head('Satıştaki cihazlar'), on.length ? grid('on', on) : empty('Vitrinde cihaz yok.'));
    if (sold.length) body.push(head('Satılanlar'), grid('sold', sold));
    }
@@ -627,12 +627,13 @@ Object.assign(Component.prototype, {
     if (!picked.length && !(f.mname || '').trim()) return fail('Ürün seçin veya elle ürün yazın.');
     if (!total) return fail('Tutar girin.');
     const names = picked.map((i) => cart[i.id] + ' × ' + i.name).concat((f.mname || '').trim() ? [f.mname.trim()] : []);
-    const sale = { id: uid(), at: Date.now(), title: names.join(', '), customer: (f.customer || '').trim(), total, cost: sum(picked, (i) => i.cost * cart[i.id]), method, items: picked.map((i) => ({ id: i.id, kind: i.kind, n: cart[i.id] })) };
-    this.put({ sales: [sale, ...x.sales], stock: x.stock.map((s) => cart[s.id] ? { ...s, qty: s.qty - cart[s.id] } : s), devices: x.devices.map((d) => { if (!cart[d.id]) return d; const base = sum(picked, (i) => i.price * cart[i.id]), goods = Math.max(0, total - Number(f.mprice || 0)); return { ...d, soldAt: sale.at, soldFor: base ? Math.round(d.price * goods / base) : d.price, soldMethod: method }; }) });
+    const sale = { id: uid(), by: window.TEKNIK_ME(), at: Date.now(), title: names.join(', '), customer: (f.customer || '').trim(), total, cost: sum(picked, (i) => i.cost * cart[i.id]), method, items: picked.map((i) => ({ id: i.id, kind: i.kind, n: cart[i.id] })) };
+    this.put({ sales: [sale, ...x.sales], stock: x.stock.map((s) => cart[s.id] ? { ...s, qty: s.qty - cart[s.id] } : s), devices: x.devices.map((d) => { if (!cart[d.id]) return d; const base = sum(picked, (i) => i.price * cart[i.id]), goods = Math.max(0, total - Number(f.mprice || 0)); return { ...d, soldAt: sale.at, soldFor: base ? Math.round(d.price * goods / base) : d.price, soldMethod: method, soldBy: window.TEKNIK_ME() }; }) });
     this.open(window.TEKNIK_CAN('kasa') ? 'kasa' : 'cihaz');
    }, 'green'));
   }
-  if (p === 'kasa') {
+  if (p === 'kasa' && window.TEKNIK_PERSONAL()) body.push(...window.TEKNIK_KASAM(this));
+  else if (p === 'kasa') {
    const paid = recs.filter((r) => r.paidAt);
    const all = paid.map((r) => ({ id: r.no, at: r.paidAt, title: 'Servis · ' + r.name, sub: r.device, amount: Number(r.price), method: r.method || 'Belirtilmedi', go: () => this.openRec(r) })).concat(x.sales.map((s) => ({ id: s.id, at: s.at, title: 'Satış · ' + s.title, sub: s.customer, amount: s.total, method: s.method, undo: () => { const n = {}; s.items.forEach((i) => { n[i.id] = i.n; }); this.put({ sales: x.sales.filter((y) => y.id !== s.id), stock: x.stock.map((y) => n[y.id] ? { ...y, qty: y.qty + n[y.id] } : y), devices: x.devices.map((d) => n[d.id] ? { ...d, soldAt: 0 } : d) }); } })), x.moves.map((m) => ({ id: m.id, at: m.at, title: (m.amount < 0 ? 'Gider · ' : 'Gelir · ') + m.title, sub: '', amount: m.amount, method: m.method, undo: () => this.put({ moves: x.moves.filter((y) => y.id !== m.id) }) }))).sort((a, b) => b.at - a.at);
    const pick = this.state.cust;
@@ -956,21 +957,26 @@ Object.assign(Component.prototype, {
  };
 
  // ---- roles: who sees which part of the app (kept in the shared database as x:team) ----
- const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa']];
+ const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa'], ['kasam', 'Kendi kasası']];
  const CAPS = [['iptal', 'Kayıt iptal etme'], ['teknik', 'Arıza tespiti ve onarım'], ['servisPara', 'Servis ücret ve ödemeleri'], ['maliyet', 'Maliyet ve kâr görme']];
- const ROLES = { teknisyen: ['Teknisyen', ['stok'], ['iptal', 'teknik', 'servisPara']], onburo: ['Ön büro', ['onburo', 'cihaz'], []], yonetici: ['Yönetici', AREAS.map((a) => a[0]), CAPS.map((c) => c[0])], ozel: ['Özel', null, null] };
+ const ROLES = { teknisyen: ['Teknisyen', ['stok'], ['iptal', 'teknik', 'servisPara']], onburo: ['Ön büro', ['onburo', 'cihaz', 'kasam'], []], yonetici: ['Yönetici', AREAS.map((a) => a[0]), CAPS.map((c) => c[0])], ozel: ['Özel', null, null] };
  const capsOf = (t) => (t && t.caps) || (ROLES[t && t.role] || [])[2] || [];
  const PAGE_KEY = { muhasebe: 'openAcc', muhcihaz: 'openAcc', satis: 'cihaz' };
  const userOf = (email) => String(email || '').replace('@teknik2.com', '');
  let teamNow = {};
  const mine = () => teamNow[userOf((session || {}).email)] || {};
  const isAdmin = () => !String((session || {}).email || '').endsWith('@teknik2.com') || mine().role === 'yonetici';
+ window.TEKNIK_ME = () => userOf((session || {}).email);
+ window.TEKNIK_PERSONAL = () => !!session && !isAdmin() && !(mine().allow || []).includes('kasa') && (mine().allow || []).includes('kasam');
+ window.TEKNIK_OWN = (d) => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (!!d && d.by === userOf(session.email));
+ window.TEKNIK_COSTFIELD = () => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (mine().allow || []).includes('kasam');
  window.TEKNIK_CAP = (c) => !session || isAdmin() || capsOf(mine()).includes(c);
  window.TEKNIK_CAN = (k) => {
   k = PAGE_KEY[k] || k;
   if (!session || ['openForm', 'openService'].includes(k) || !AREAS.concat([['teknisyen']]).some((a) => a[0] === k)) return true;
   if (isAdmin()) return true;
   if (k === 'teknisyen') return false;
+  if (k === 'kasa') return (mine().allow || []).some((a) => a === 'kasa' || a === 'kasam');
   return (mine().allow || []).includes(k);
  };
  const open0 = Component.prototype.open;
@@ -1035,6 +1041,23 @@ Object.assign(Component.prototype, {
    this.setState({ cust: null, ask: null, err: u + ' silindi.' }); this.loadStaff();
   }
  });
+ window.TEKNIK_KASAM = (app) => {
+  const x = app.x(), me = userOf((session || {}).email), mineDev = x.devices.filter((d) => d.by === me), onShop = mineDev.filter((d) => !d.soldAt), soldMine = mineDev.filter((d) => d.soldAt);
+  const soldByMe = x.devices.filter((d) => d.soldAt && d.soldBy === me), got = (d) => Number(d.soldFor || d.price || 0);
+  const profitOf = (d) => got(d) - Number(d.cost || 0) - fee(got(d), d.soldMethod);
+  const out = [stats([['Vitrin değerim', tl(sum(onShop, (d) => d.price)), '#e4dbfa'], ['Net kârım', tl(sum(soldMine, profitOf)), '#d8f0df']]),
+   stats([['Aldığım cihaz', mineDev.length + ' adet'], ['Toplam alış', tl(sum(mineDev, (d) => d.cost))], ['Sattığım', soldByMe.length + ' adet']]),
+   btn('+ Yeni satış', () => app.open('satis'), 'dark'), btn('+ Cihaz ekle', () => { app.open('cihaz'); }, '')];
+  out.push(head('Aldığım cihazlar · satışta (' + onShop.length + ')'));
+  if (!onShop.length) out.push(empty('Satışta cihazın yok.'));
+  onShop.forEach((d) => out.push(row('on' + d.id, d.name, 'Alış ' + tl(d.cost) + ' · ' + [gb(d.storage), d.color].filter(Boolean).join(' · '), tl(d.price))));
+  out.push(head('Sattığım cihazlar (' + soldByMe.length + ')'));
+  if (!soldByMe.length) out.push(empty('Henüz satış yok.'));
+  soldByMe.sort((a, b) => b.soldAt - a.soldAt).forEach((d) => out.push(row('sd' + d.id, d.name, [day(d.soldAt), d.soldMethod, d.by === me ? 'Alış ' + tl(d.cost) + ' · Kâr ' + tl(profitOf(d)) : ''].filter(Boolean).join(' · '), tl(got(d)))));
+  const bought = soldMine.filter((d) => d.soldBy !== me);
+  if (bought.length) { out.push(head('Aldığım, başkasının sattığı (' + bought.length + ')')); bought.forEach((d) => out.push(row('bs' + d.id, d.name, 'Alış ' + tl(d.cost) + ' · Kâr ' + tl(profitOf(d)), tl(got(d))))); }
+  return out;
+ };
  window.TEKNIK_TEAM = (app) => {
   const x = app.x(), team = x.team || {}, f = app.state.form || {}, list = app.state.staff;
   const set = (u, patch) => app.put({ team: { ...team, [u]: { ...(team[u] || {}), ...patch } } });
@@ -1119,7 +1142,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="11b3ae27045d";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="db44915fe443";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script></body>

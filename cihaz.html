@@ -54,6 +54,13 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
 .others h2{margin:0 0 4px;font-size:18px;font-weight:800}
 .others .hint{margin:0 0 10px;font-size:13px;color:#55555e}
 .ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ocw{position:relative;min-width:0}
+.osh{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.12);color:#3b1486;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.osh:active{transform:scale(.92)}
+.trow{display:flex;align-items:flex-start;gap:10px}
+.trow h1{flex:1;min-width:0}
+.trow .osh{position:static;flex:none;width:38px;height:38px;border-radius:19px;background:#f6f4fd;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:rgba(17,17,20,.88);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9;pointer-events:none}
 .oc{display:block;background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(30,25,60,.07)}
 .oc .ph{aspect-ratio:1/1;background:#e8e8ee;display:flex;align-items:center;justify-content:center;font-size:12px;color:#55555e}
 .oc .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -86,6 +93,27 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     body: JSON.stringify(b || {})
   }).then((r) => r.ok ? r.json() : Promise.reject(r.status));
 
+  // Müşterinin cihazı başkasına göndermesi: telefonun kendi paylaşım menüsü (WhatsApp, Instagram, mesaj...).
+  const kodMap = {};
+  if (/^\d{1,7}$/.test(kod) && okId(id)) kodMap[id] = Number(kod);
+  const SHARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+  let toastT = null;
+  const toast = (t) => { let e = document.querySelector('.toast'); if (!e) { e = el('div', 'toast'); e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2200); };
+  const shareLink = (did) => new URL(kodMap[did] ? ROOT + 'c/k/' + kodMap[did] + '.html' : ROOT + 'cihaz.html?id=' + did, location.href).href;
+  function shareDevice(x, shop) {
+    const url = shareLink(x.id);
+    const info = [x.name, x.storage].filter(Boolean).join(' ') + (x.price ? ' · ' + tl(x.price) : '') + (shop ? ' — ' + shop : '');
+    if (navigator.share) { navigator.share({ title: info, text: info, url }).catch(() => {}); return; }
+    const done = () => toast('Link kopyalandı');
+    try { navigator.clipboard.writeText(info + '\n' + url).then(done, () => window.prompt('Linki kopyalayın:', url)); } catch (e) { window.prompt('Linki kopyalayın:', url); }
+  }
+  function shareBtn(x, shop) {
+    const b = el('button', 'osh'); b.type = 'button'; b.setAttribute('aria-label', (x.name || 'Cihaz') + ' paylaş'); b.title = 'Paylaş';
+    b.innerHTML = SHARE_SVG;
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); shareDevice(x, shop); });
+    return b;
+  }
+
   // Üst başlık: dükkan adı; cihaz sayfalarında sağda vitrin ana sayfasına dönen ev simgesi.
   function header(name, sub, home) {
     const sh = el('div', 'shop'); const ic = el('img'); ic.src = ROOT + 'icon.png'; ic.alt = '';
@@ -102,6 +130,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
   // Vitrindeki diğer satıştaki cihazlar: her açılışta veritabanından canlı okunur.
   function others(exclude, all) {
     rpc('vitrin_satista').then((v) => {
+      ((v && v.devices) || []).forEach((x) => { if (x && okId(x.id) && x.kod) kodMap[x.id] = x.kod; });
       const list = ((v && v.devices) || []).filter((x) => x && okId(x.id) && x.id !== exclude);
       if (!list.length) { if (all) fail2('Şu an vitrinde satışta cihaz yok.'); return; }
       if (all && v.shop) document.title = v.shop + ' · Vitrin';
@@ -116,7 +145,8 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
         const tx = el('div', 'tx');
         tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
         if (x.price) tx.append(el('span', '', tl(x.price)));
-        a.append(ph, tx); g.append(a);
+        a.append(ph, tx);
+        const w = el('div', 'ocw'); w.append(a, shareBtn(x, v.shop)); g.append(w);
       });
       sec.append(g); if (all) m.textContent = '';
       if (!m.querySelector('.shop')) m.prepend(header(v.shop, all ? 'Vitrindeki cihazlar' : 'Vitrin', !all));
@@ -162,7 +192,9 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
 
     // main info
     const c = el('div', 'card');
-    c.append(el('h1', '', d.name || 'Cihaz'));
+    const tr = el('div', 'trow'); tr.append(el('h1', '', d.name || 'Cihaz'));
+    if (!d.sold) tr.append(shareBtn({ id, name: d.name, storage: d.storage, price: d.price }, shop.name));
+    c.append(tr);
     const sub = [d.brand && d.brand !== 'Diğer' && !String(d.name || '').toLocaleLowerCase('tr').includes(d.brand.toLocaleLowerCase('tr')) ? d.brand : ''].filter(Boolean).join(' · ');
     if (sub) c.append(el('div', 'sub', sub));
     if (d.sold) c.append(el('div', 'soldnote', 'Bu cihaz satıldı. Benzer cihazlar için bize yazın.'));

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="2fa4d2534ccc">
+<meta name="tk-build" content="a89137f3c40a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -1100,12 +1100,14 @@ Object.assign(Component.prototype, {
   const locked = !!(cur.paidAt || cur.cancelledAt || cur.deliveredAt);
   const dev = nz(cur.device), SUF = ['pro', 'max', 'plus', 'mini', 'ultra', 'se', 'fe', 'lite', 'edge', 'neo'];
   const model = (it) => { if (!dev.length) return 1; const t = nz(it.name); for (let i = 0; i + dev.length <= t.length; i++) { if (dev.every((w, j) => t[i + j] === w)) { const nx = t[i + dev.length]; if (!nx || !SUF.includes(nx) || dev.includes(nx)) return 2; } } return t.some((w) => /\d/.test(w)) ? 0 : 1; };
-  const text = dr.diag || '', m = text.match(/^([\s\S]*?)([^,;+\n]*)$/), head0 = m ? m[1] : '', seg = m ? m[2] : text;
+  const text = dr.diag || '';
+  let base = 0; parts.forEach((p) => { const i = text.lastIndexOf(p.name); if (i >= 0) base = Math.max(base, i + p.name.length); });
+  const rest = text.slice(base), m = rest.match(/^([\s\S]*?)([^,;+\n]*)$/), head0 = text.slice(0, base) + (m ? m[1] : ''), seg = m ? m[2] : rest;
   const words = seg.split(/\s+/).filter(Boolean);
   let sugg = [], used = 0;
   if (!locked) for (let n = Math.min(3, words.length); n >= 1 && !sugg.length; n--) {
     const q = nz(words.slice(-n).join(' ')); if (!q.length || q.join('').length < 3) continue;
-    const hit = stock.map((it) => ({ it, sc: model(it), t: nz(it.name) })).filter((o) => o.sc > 0 && q.every((w) => o.t.some((y) => y.startsWith(w)))).sort((a, b) => b.sc - a.sc || b.it.qty - a.it.qty).slice(0, 4);
+    const hit = stock.map((it) => ({ it, sc: model(it), t: nz(it.name) })).filter((o) => o.sc > 0 && !parts.some((p) => p.sid === o.it.id) && q.every((w) => o.t.some((y) => y.startsWith(w)))).sort((a, b) => b.sc - a.sc || b.it.qty - a.it.qty).slice(0, 4);
     if (hit.length) { sugg = hit.map((o) => o.it); used = n; }
   }
   const nid = () => Math.random().toString(36).slice(2, 8);
@@ -1310,7 +1312,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="2fa4d2534ccc";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="a89137f3c40a";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

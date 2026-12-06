@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="53a7e5fbe30c">
+<meta name="tk-build" content="c18a22c54bf9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -400,9 +400,10 @@ if (n) {
   const nums = /^\d{3,}$/.test(digits) && (p.imei.includes(digits) || p.phone.replace(/\D/g, '').includes(digits));
   if (text.includes(n) || nums) found.push({ id: p.no, kind: 'SERVİS KAYDI · ' + p.status, title: p.name, sub: p.device + ' · ' + p.no, detail: 'Telefon: ' + p.phone + '\nIMEI: ' + p.imei + '\nArıza: ' + p.fault });
  });
+ if (!window.TEKNIK_CAN || window.TEKNIK_CAN('cihaz')) { const ex = this.x(); (ex.devices || []).forEach((d) => { const sl = (ex.sales || []).find((q) => (q.items || []).some((i) => i.id === d.id)); const cu = d.soldAt && sl ? (sl.customer || '') : ''; const text = norm([d.name, d.color, d.note, d.state, d.imei, cu].join(' ')); const nums = /^\d{3,}$/.test(digits) && String(d.imei || '').includes(digits); if (text.includes(n) || nums) found.push({ id: 'dev:' + d.id, kind: d.soldAt ? 'SATILMIŞ CİHAZ' : 'VİTRİN CİHAZI', go: () => { this.open('cihaz'); this.setState({ cust: d.id }); }, title: d.name, sub: d.soldAt ? (cu ? 'Müşteri: ' + cu + ' · ' : '') + new Date(d.soldAt).toLocaleDateString('tr-TR') : (d.state || 'Vitrinde'), detail: (cu ? 'Müşteri: ' + cu + '\n' : '') + 'IMEI: ' + (d.imei || '—') }); }); }
  settings.forEach(([t, k, page]) => { if (norm(t + ' ' + k + ' ayar').includes(n)) found.push({ id: t, kind: 'AYAR', page, title: t, sub: 'Açmak için dokun', detail: '' }); });
 }
-const results = found.map((r) => ({ ...r, open: this.state.open === r.id || found.length === 1, pick: () => r.page ? this.open(r.page) : this.openRec(services.find((x) => x.no === r.id)) }));
+const results = found.map((r) => ({ ...r, open: this.state.open === r.id || found.length === 1, pick: () => r.go ? r.go() : r.page ? this.open(r.page) : this.openRec(services.find((x) => x.no === r.id)) }));
 const found_ = (code) => this.state.scanFor === 'form'
  ? (this.setState({ f: { ...this.state.f, imei: code.replace(/\D/g, '').slice(0, 15), model: '', origin: '' }, scanning: false, status: '' }), this.query_())
  : this.setState({ q: code, scanning: false, open: null, status: '' });
@@ -1323,7 +1324,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="53a7e5fbe30c";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="c18a22c54bf9";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="c18a22c54bf9">
+<meta name="tk-build" content="fd4e2676ee5f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -619,7 +619,8 @@ Object.assign(Component.prototype, {
    const cart = f.cart || {};
    const items = x.devices.filter((d) => !d.soldAt).map((d) => ({ ...d, kind: 'device', max: 1 })).concat(x.stock.filter((s) => s.qty > 0).map((s) => ({ ...s, kind: 'stock', max: s.qty })));
    const picked = items.filter((i) => cart[i.id]);
-   const gross = sum(picked, (i) => i.price * cart[i.id]) + Number(f.mprice || 0), disc = Math.min(Number(f.discount || 0), gross), auto = gross - disc;
+   const mp = f.mgift ? 0 : Number(f.mprice || 0);
+   const gross = sum(picked, (i) => i.price * cart[i.id]) + mp, disc = Math.min(Number(f.discount || 0), gross), auto = gross - disc;
    const total = disc > 0 ? auto : f.total !== undefined && f.total !== '' ? Number(f.total) : auto;
    const method = f.method || 'Nakit';
    const set = (id, n) => this.setState((st) => ({ form: { ...st.form, cart: { ...(st.form.cart || {}), [id]: n }, total: '' }, err: '' }));
@@ -627,12 +628,12 @@ Object.assign(Component.prototype, {
    if (!items.length) body.push(empty('Satılacak stok veya cihaz yok. Aşağıdan elle ürün girebilirsin.'));
    items.forEach((i) => body.push(row(i.id, (cart[i.id] ? '✓ ' + cart[i.id] + ' × ' : '') + i.name, i.kind === 'device' ? 'Cihaz' : 'Stok: ' + i.qty, tl(i.price), () => set(i.id, (cart[i.id] || 0) >= i.max ? 0 : (cart[i.id] || 0) + 1))));
    if (items.length) body.push(empty('Adet için tekrar dokun; en fazlayı geçince seçim kalkar.'));
-   body.push(this.field('mname', 'Elle ürün (isteğe bağlı)', false, 'Örn. kılıf'), this.field('mprice', 'Elle ürün fiyatı (₺)', true), this.field('customer', 'Müşteri (isteğe bağlı)'), this.field('discount', 'İndirim (₺, isteğe bağlı)', true, '0'), ...(disc > 0 ? [h('div', { key: 'dsum', style: { background: '#fff', borderRadius: 12, padding: '8px 12px', fontSize: 13, lineHeight: 1.6 } }, 'Ara toplam ' + tl(gross) + ' − indirim ' + tl(disc) + ' = ', h('b', null, tl(auto)))] : [this.field('total', 'Toplam tutar (₺)', true, String(auto))]), ...(picked.length && picked.every((i) => window.TEKNIK_OWN(i)) ? [h('div', { key: 'nk', style: { background: '#d8f0df', borderRadius: 12, padding: '8px 12px', fontSize: 13, fontWeight: 700, color: '#0f5128' } }, 'Bu satıştan net kâr: ' + tl(total - sum(picked, (i) => (i.cost || 0) * cart[i.id]) - fee(total, method)) + (disc > 0 ? ' (indirim düşüldü)' : ''))] : []), h('div', { key: 'pm', style: { display: 'flex', gap: 16 } }, ['Nakit', 'POS', 'IBAN'].map((m) => h('label', { key: m, style: { display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, fontWeight: 600 } }, h('input', { type: 'checkbox', checked: method === m, onChange: () => this.setState((st) => ({ form: { ...st.form, method: m } })), style: { width: 18, height: 18, accentColor: '#5b21b6' } }), m))), method === 'POS' && total ? posCard([total]) : null, btn('Satışı tamamla · ' + tl(total), () => {
-    if (!picked.length && !(f.mname || '').trim()) return fail('Ürün seçin veya elle ürün yazın.');
+   body.push(this.field('mname', 'Aksesuar (isteğe bağlı)', false, 'Örn. kılıf'), h('label', { key: 'mgift', style: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700 } }, h('input', { type: 'checkbox', checked: !!f.mgift, onChange: () => this.setState((st) => ({ form: { ...st.form, mgift: !st.form.mgift, total: '' } })), style: { width: 20, height: 20, accentColor: '#5b21b6' } }), 'Hediye (fiyat yok)'), ...(f.mgift ? [] : [this.field('mprice', 'Aksesuar fiyatı (₺)', true)]), this.field('customer', 'Müşteri (isteğe bağlı)'), this.field('discount', 'İndirim (₺, isteğe bağlı)', true, '0'), ...(disc > 0 ? [h('div', { key: 'dsum', style: { background: '#fff', borderRadius: 12, padding: '8px 12px', fontSize: 13, lineHeight: 1.6 } }, 'Ara toplam ' + tl(gross) + ' − indirim ' + tl(disc) + ' = ', h('b', null, tl(auto)))] : [this.field('total', 'Toplam tutar (₺)', true, String(auto))]), ...(picked.length && picked.every((i) => window.TEKNIK_OWN(i)) ? [h('div', { key: 'nk', style: { background: '#d8f0df', borderRadius: 12, padding: '8px 12px', fontSize: 13, fontWeight: 700, color: '#0f5128' } }, 'Bu satıştan net kâr: ' + tl(total - sum(picked, (i) => (i.cost || 0) * cart[i.id]) - fee(total, method)) + (disc > 0 ? ' (indirim düşüldü)' : ''))] : []), h('div', { key: 'pm', style: { display: 'flex', gap: 16 } }, ['Nakit', 'POS', 'IBAN'].map((m) => h('label', { key: m, style: { display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, fontWeight: 600 } }, h('input', { type: 'checkbox', checked: method === m, onChange: () => this.setState((st) => ({ form: { ...st.form, method: m } })), style: { width: 18, height: 18, accentColor: '#5b21b6' } }), m))), method === 'POS' && total ? posCard([total]) : null, btn('Satışı tamamla · ' + tl(total), () => {
+    if (!picked.length && !(f.mname || '').trim() && !f.mgift) return fail('Ürün seçin veya aksesuar yazın.');
     if (!total) return fail('Tutar girin.');
-    const names = picked.map((i) => cart[i.id] + ' × ' + i.name).concat((f.mname || '').trim() ? [f.mname.trim()] : []);
+    const names = picked.map((i) => cart[i.id] + ' × ' + i.name).concat((f.mname || '').trim() || f.mgift ? [((f.mname || '').trim() || 'Aksesuar') + (f.mgift ? ' (hediye)' : '')] : []);
     const sale = { id: uid(), by: window.TEKNIK_ME(), at: Date.now(), title: names.join(', ') + (disc > 0 ? ' (indirim ' + tl(disc) + ')' : ''), discount: disc, customer: (f.customer || '').trim(), total, cost: sum(picked, (i) => i.cost * cart[i.id]), method, items: picked.map((i) => ({ id: i.id, kind: i.kind, n: cart[i.id] })) };
-    this.put({ sales: [sale, ...x.sales], stock: x.stock.map((s) => cart[s.id] ? { ...s, qty: s.qty - cart[s.id] } : s), devices: x.devices.map((d) => { if (!cart[d.id]) return d; const base = sum(picked, (i) => i.price * cart[i.id]), goods = Math.max(0, total - Number(f.mprice || 0)); return { ...d, soldAt: sale.at, soldFor: base ? Math.round(d.price * goods / base) : d.price, soldMethod: method, soldBy: window.TEKNIK_ME(), soldDisc: disc > 0 && base ? Math.round(disc * d.price / base) : 0 }; }) });
+    this.put({ sales: [sale, ...x.sales], stock: x.stock.map((s) => cart[s.id] ? { ...s, qty: s.qty - cart[s.id] } : s), devices: x.devices.map((d) => { if (!cart[d.id]) return d; const base = sum(picked, (i) => i.price * cart[i.id]), goods = Math.max(0, total - mp); return { ...d, soldAt: sale.at, soldFor: base ? Math.round(d.price * goods / base) : d.price, soldMethod: method, soldBy: window.TEKNIK_ME(), soldDisc: disc > 0 && base ? Math.round(disc * d.price / base) : 0 }; }) });
     this.open(window.TEKNIK_CAN('kasa') ? 'kasa' : 'cihaz');
    }, 'green'));
   }
@@ -1324,10 +1325,10 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="c18a22c54bf9";if(!B)return;const K="tk-upd";let busy=false;
-const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
+<script>(()=>{const B="fd4e2676ee5f";if(!B)return;const K="tk-upd";let busy=false;
+const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
-document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
+document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,30000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
 document.addEventListener("focusin",(e)=>{if(on(e)){clearTimeout(tm);document.body.classList.add("kb")}});
 document.addEventListener("focusout",()=>{clearTimeout(tm);tm=setTimeout(()=>{const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(a.type||"")))document.body.classList.remove("kb")},120)});
 })()</script><script>document.addEventListener('pointerdown',function(e){var a=window.TEKNIK_APP;if(a&&a.state&&a.state.delAsk&&!(e.target.closest&&e.target.closest('[data-delbtn]')))a.setState({delAsk:null,delSure:false})},true)</script><script>(function(){var t=null,timer=null,on=false,moved=false,start=null,slots=[],keys=[],now=[],busy=false,grp='';

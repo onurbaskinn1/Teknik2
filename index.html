@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="3f58a483e71c">
+<meta name="tk-build" content="accb087c0d0f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -1053,7 +1053,7 @@ Object.assign(Component.prototype, {
   const close = () => app.setState({ fabMenu: false });
   const top = () => setTimeout(() => { const el = document.querySelector('.tk-fab'); let p = el && el.parentElement; while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (p) p.scrollTo({ top: 0, behavior: 'smooth' }); }, 50);
   const item = (key, label, path, i, fn) => h('button', { key, onClick: fn, style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, width: 168, border: 0, borderRadius: 22, padding: '12px 0', fontSize: 14, fontWeight: 800, fontFamily: 'inherit', color: '#fff', background: 'rgba(40,30,85,.6)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', boxShadow: '0 6px 18px rgba(30,25,60,.25)', animation: 'tkup .24s ease ' + (i * 0.05) + 's both' } }, h('svg', { 'aria-hidden': true, width: 19, height: 19, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: path })), label);
-  return h('div', { key: 'fabmenu', style: { position: 'fixed', left: 0, top: 0, width: 0, height: 0 } },
+  return h('div', { key: 'fabmenu', style: { position: 'fixed', left: 0, top: 0, width: 0, height: 0, zIndex: 14 } },
    h('style', null, '@keyframes tkup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}'),
    h('div', { onClick: close, style: { position: 'fixed', inset: 0, zIndex: 13 } }),
    h('div', { style: { position: 'fixed', right: 22, bottom: 'calc(max(10px, calc(env(safe-area-inset-bottom) - 12px)) + 150px)', zIndex: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-end' } },
@@ -1239,7 +1239,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="3f58a483e71c";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="accb087c0d0f";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

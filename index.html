@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="d711225dac03">
+<meta name="tk-build" content="98c7c175d1b5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -624,10 +624,12 @@ Object.assign(Component.prototype, {
    const total = disc > 0 ? auto : f.total !== undefined && f.total !== '' ? Number(f.total) : auto;
    const method = f.method || 'Nakit';
    const set = (id, n) => this.setState((st) => ({ form: { ...st.form, cart: { ...(st.form.cart || {}), [id]: n }, total: '' }, err: '' }));
-   body.push(head('Vitrin ve stoktan seç'));
-   if (!items.length) body.push(empty('Satılacak stok veya cihaz yok. Aşağıdan elle ürün girebilirsin.'));
-   items.forEach((i) => body.push(row(i.id, (cart[i.id] ? '✓ ' + cart[i.id] + ' × ' : '') + i.name, i.kind === 'device' ? 'Cihaz' : 'Stok: ' + i.qty, tl(i.price), () => set(i.id, (cart[i.id] || 0) >= i.max ? 0 : (cart[i.id] || 0) + 1))));
-   if (items.length) body.push(empty('Adet için tekrar dokun; en fazlayı geçince seçim kalkar.'));
+   const so = f.selOpen || '';
+   const grp = (key, title, kind) => { const list = items.filter((i) => i.kind === kind), n = sum(list.filter((i) => cart[i.id]), (i) => cart[i.id]), on = so === key;
+    body.push(h('button', { key: 'g' + key, onClick: () => this.setState((st) => ({ form: { ...st.form, selOpen: on ? '' : key } })), style: { flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: 0, borderRadius: 16, background: '#fff', padding: '14px', fontFamily: 'inherit', fontSize: 15, fontWeight: 800, color: '#0d0d12', boxShadow: '0 2px 8px rgba(30,25,60,.06)' } }, h('span', null, title + ' (' + list.length + ')'), h('span', { style: { fontSize: 12, fontWeight: 700, color: n ? '#146c34' : '#5b21b6' } }, n ? n + ' seçili ' + (on ? '▲' : '▼') : on ? 'Kapat ▲' : 'Seç ▼')));
+    if (on) { if (!list.length) body.push(empty(kind === 'device' ? 'Satılacak cihaz yok.' : 'Stokta parça yok.')); list.forEach((i) => body.push(row(i.id, (cart[i.id] ? '✓ ' + cart[i.id] + ' × ' : '') + i.name, i.kind === 'device' ? 'Cihaz' : 'Stok: ' + i.qty, tl(i.price), () => set(i.id, (cart[i.id] || 0) >= i.max ? 0 : (cart[i.id] || 0) + 1)))); if (list.length && kind === 'stock') body.push(empty('Adet için tekrar dokun; en fazlayı geçince seçim kalkar.')); }
+   };
+   grp('dev', 'Cihazlar', 'device'); grp('stock', 'Stoktaki parçalar', 'stock');
    body.push(this.field('mname', 'Aksesuar (isteğe bağlı)', false, 'Örn. kılıf'), h('label', { key: 'mgift', style: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700 } }, h('input', { type: 'checkbox', checked: !!f.mgift, onChange: () => this.setState((st) => ({ form: { ...st.form, mgift: !st.form.mgift, total: '' } })), style: { width: 20, height: 20, accentColor: '#5b21b6' } }), 'Hediye (maliyet cihaz alışına eklenir)'), this.field('mprice', f.mgift ? 'Hediye aksesuarın maliyeti (₺)' : 'Aksesuar fiyatı (₺)', true), this.field('customer', 'Müşteri (isteğe bağlı)'), this.field('discount', 'İndirim (₺, isteğe bağlı)', true, '0'), ...(disc > 0 ? [h('div', { key: 'dsum', style: { background: '#fff', borderRadius: 12, padding: '8px 12px', fontSize: 13, lineHeight: 1.6 } }, 'Ara toplam ' + tl(gross) + ' − indirim ' + tl(disc) + ' = ', h('b', null, tl(auto)))] : [this.field('total', 'Toplam tutar (₺)', true, String(auto))]), ...(picked.length && picked.every((i) => window.TEKNIK_OWN(i)) ? [h('div', { key: 'nk', style: { background: '#d8f0df', borderRadius: 12, padding: '8px 12px', fontSize: 13, fontWeight: 700, color: '#0f5128' } }, 'Bu satıştan net kâr: ' + tl(total - sum(picked, (i) => (i.cost || 0) * cart[i.id]) - fee(total, method)) + (disc > 0 ? ' (indirim düşüldü)' : ''))] : []), h('div', { key: 'pm', style: { display: 'flex', gap: 16 } }, ['Nakit', 'POS', 'IBAN'].map((m) => h('label', { key: m, style: { display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, fontWeight: 600 } }, h('input', { type: 'checkbox', checked: method === m, onChange: () => this.setState((st) => ({ form: { ...st.form, method: m } })), style: { width: 18, height: 18, accentColor: '#5b21b6' } }), m))), method === 'POS' && total ? posCard([total]) : null, btn('Satışı tamamla · ' + tl(total), () => {
     if (!picked.length && !(f.mname || '').trim() && !f.mgift) return fail('Ürün seçin veya aksesuar yazın.');
     if (!total) return fail('Tutar girin.');
@@ -1325,7 +1327,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="d711225dac03";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="98c7c175d1b5";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,30000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

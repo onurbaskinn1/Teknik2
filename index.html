@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="db4ccc393a39">
+<meta name="tk-build" content="305397256cc4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -674,15 +674,15 @@ Object.assign(Component.prototype, {
    body.push(h('div', { key: 'note', style: { fontSize: 11, color: '#55555e', lineHeight: 1.5 } }, 'Resmi kayıt durumu (yurt içi / yurt dışı, çalıntı vb.) bu uygulamadan sorgulanamıyor.'));
   }
   if (p === 'muhasebe') {
-   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt && (window.TEKNIK_OWN(d) || window.TEKNIK_SOLDME(d)));
-   const box = (title, count, money, profit, bg, go) => h('button', { key: title, 'aria-label': title + ' muhasebesi', onClick: go, style: { border: 0, borderRadius: 18, background: bg, padding: '14px 12px', minHeight: 150, display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left', fontFamily: 'inherit', color: '#0d0d12', minWidth: 0, boxShadow: '0 4px 12px rgba(30,25,60,.08)' } }, h('span', { style: { fontSize: 16, fontWeight: 800 } }, title), h('span', { style: { fontSize: 11, color: '#44444c' } }, count), h('span', { style: { marginTop: 'auto', fontSize: 11, color: '#44444c' } }, 'Toplam para'), h('span', { style: { fontSize: 18, fontWeight: 800 } }, tl(money)), h('span', { style: { fontSize: 11, fontWeight: 700, color: '#0f5128' } }, 'Net kâr ' + tl(profit)));
+   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt);
+   const box = (title, count, money, profit, bg, go) => h('button', { key: title, 'aria-label': title + ' muhasebesi', onClick: go, style: { border: 0, borderRadius: 18, background: bg, padding: '14px 12px', minHeight: 150, display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left', fontFamily: 'inherit', color: '#0d0d12', minWidth: 0, boxShadow: '0 4px 12px rgba(30,25,60,.08)' } }, h('span', { style: { fontSize: 16, fontWeight: 800 } }, title), h('span', { style: { fontSize: 11, color: '#44444c' } }, count), h('span', { style: { marginTop: 'auto', fontSize: 11, color: '#44444c' } }, 'Toplam para'), h('span', { style: { fontSize: 18, fontWeight: 800 } }, tl(money)), h('span', { style: { fontSize: 11, fontWeight: 700, color: '#0f5128' } }, (window.TEKNIK_DEVCOST() ? 'Net kâr ' + tl(profit) : '')));
    body.push(h('div', { key: 'two', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 } },
     (window.TEKNIK_ACCFULL() ? box : () => null)('Teknik', paid.length + ' ödemesi alınan servis', sum(paid, (r) => r.price), sum(paid, (r) => r.price - r.cost - fee(r.price, r.method)), '#e4dbfa', () => { this.home(); this.setState({ acc: 'main', accSel: null }); }),
     box('Cihaz', sold.length + ' satılan cihaz', sum(sold, (d) => d.soldFor || d.price), sum(sold.filter((d) => window.TEKNIK_OWN(d)), (d) => (d.soldFor || d.price) - d.cost - fee(d.soldFor || d.price, d.soldMethod || (x.sales.find((s) => s.items.some((i) => i.id === d.id)) || {}).method)), '#d8f0df', () => this.open('muhcihaz'))));
   }
   if (p === 'muhcihaz') {
    const saleOf = (d) => x.sales.find((s) => s.items.some((i) => i.id === d.id));
-   const sold = x.devices.filter((d) => d.soldAt && (window.TEKNIK_OWN(d) || window.TEKNIK_SOLDME(d))).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, own: window.TEKNIK_OWN(d), got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
+   const sold = x.devices.filter((d) => d.soldAt).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, own: window.TEKNIK_OWN(d), got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
    const d = sold.find((y) => y.id === this.state.cust);
    if (d) {
     const way = f.way || d.way;
@@ -694,7 +694,7 @@ Object.assign(Component.prototype, {
     if (!list.length) body.push(empty(pick ? pick + ' ile satılan cihaz yok.' : 'Henüz satılan cihaz yok.'));
     list.forEach((y) => body.push(row(y.id, y.name, [day(y.soldAt), y.way, ...(!y.own ? [] : [(y.giftCost ? 'Alış ' + tl(y.cost - y.giftCost) + ' + hediye ' + tl(y.giftCost) : 'Alış ' + tl(y.cost)), 'Kâr ' + tl(y.got - y.cost - fee(y.got, y.way))])].join(' · '), tl(y.got), y.own ? () => this.setState({ cust: y.id, form: { cost: String(y.cost || ''), price: String(y.got) }, err: '' }) : undefined)));
     if (pick) body.unshift(head(pick + ' ödemeleri · Toplam: ' + tl(sum(list, (y) => y.got))), pick === 'POS' ? posCard(list.map((y) => y.got)) : null);
-    else body.push(head('Ödeme yöntemine göre'), stats(['Nakit', 'POS', 'IBAN'].map((m) => [(pick === m ? '✓ ' : '') + m, tl(sum(sold.filter((y) => y.way === m), (y) => y.got)), pick === m ? '#e4dbfa' : '#fff', () => this.setState({ form: pick === m ? {} : { pick: m } })])), stats([['Alış maliyeti', tl(sum(sold.filter((y) => y.own), (y) => y.cost)), '#fbe0dc'], ['Net kâr', tl(sum(sold.filter((y) => y.own), (y) => y.got - y.cost - fee(y.got, y.way))), '#e4dbfa'], ['Toplam para', tl(sum(sold, (y) => y.got)), '#d8f0df']]));
+    else body.push(head('Ödeme yöntemine göre'), stats(['Nakit', 'POS', 'IBAN'].map((m) => [(pick === m ? '✓ ' : '') + m, tl(sum(sold.filter((y) => y.way === m), (y) => y.got)), pick === m ? '#e4dbfa' : '#fff', () => this.setState({ form: pick === m ? {} : { pick: m } })])), stats([['Alış maliyeti', tl(sum(sold.filter((y) => y.own), (y) => y.cost)), '#fbe0dc'], ['Net kâr', tl(sum(sold.filter((y) => y.own), (y) => y.got - y.cost - fee(y.got, y.way))), '#e4dbfa'], ['Toplam para', tl(sum(sold, (y) => y.got)), '#d8f0df']].filter((z, i) => i === 2 || window.TEKNIK_DEVCOST())));
    }
   }
   if (p === 'bildirim') {
@@ -1167,8 +1167,9 @@ Object.assign(Component.prototype, {
  window.TEKNIK_ISADMIN = () => !session || isAdmin();
  window.TEKNIK_ME = () => userOf((session || {}).email);
  window.TEKNIK_PERSONAL = () => !!session && !isAdmin() && !(mine().allow || []).includes('kasa') && (mine().allow || []).includes('kasam');
- window.TEKNIK_OWN = (d) => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (!!d && d.by === userOf(session.email));
- window.TEKNIK_COSTFIELD = () => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (mine().allow || []).includes('kasam');
+ window.TEKNIK_DEVCOST = () => !session || isAdmin() || mine().role === 'yonetici' || !mine().hideCost;
+ window.TEKNIK_OWN = () => window.TEKNIK_DEVCOST();
+ window.TEKNIK_COSTFIELD = () => window.TEKNIK_DEVCOST();
  window.TEKNIK_CAP = (c) => !session || isAdmin() || capsOf(mine()).includes(c);
  window.TEKNIK_SOLDME = (d) => !session || d.soldBy === userOf(session.email);
  window.TEKNIK_ACCFULL = () => !session || isAdmin() || (mine().allow || []).includes('openAcc');
@@ -1245,21 +1246,20 @@ Object.assign(Component.prototype, {
   }
  });
  window.TEKNIK_KASAM = (app) => {
-  const x = app.x(), me = userOf((session || {}).email), mineDev = x.devices.filter((d) => d.by === me), onShop = mineDev.filter((d) => !d.soldAt), soldMine = mineDev.filter((d) => d.soldAt);
-  const soldByMe = x.devices.filter((d) => d.soldAt && d.soldBy === me), got = (d) => Number(d.soldFor || d.price || 0);
+  const x = app.x(), me = userOf((session || {}).email), mineDev = x.devices.slice(), onShop = mineDev.filter((d) => !d.soldAt), soldMine = mineDev.filter((d) => d.soldAt);
+  const soldByMe = x.devices.filter((d) => d.soldAt), got = (d) => Number(d.soldFor || d.price || 0);
   const profitOf = (d) => got(d) - Number(d.cost || 0) - fee(got(d), d.soldMethod);
-  const out = [stats([['Vitrin değerim', tl(sum(onShop, (d) => d.price)), '#e4dbfa'], ['Net kârım', tl(sum(soldMine, profitOf)), '#d8f0df']]),
-   stats([['Aldığım cihaz', mineDev.length + ' adet'], ['Toplam alış', tl(sum(mineDev, (d) => d.cost))], ['Sattığım', soldByMe.length + ' adet']]),
+  const dc = window.TEKNIK_DEVCOST();
+  const out = [stats([['Vitrin değeri', tl(sum(onShop, (d) => d.price)), '#e4dbfa']].concat(dc ? [['Net kâr', tl(sum(soldMine, profitOf)), '#d8f0df']] : [])),
+   stats([['Cihaz', mineDev.length + ' adet']].concat(dc ? [['Toplam alış', tl(sum(mineDev, (d) => d.cost))]] : [], [['Satılan', soldByMe.length + ' adet']])),
    ];
   const see = (d) => () => { app.open('cihaz'); app.setState({ cust: d.id }); };
-  out.push(head('Aldığım cihazlar · satışta (' + onShop.length + ')'));
-  if (!onShop.length) out.push(empty('Satışta cihazın yok.'));
-  onShop.forEach((d) => out.push(row('on' + d.id, d.name, 'Alış ' + tl(d.cost) + ' · ' + [gb(d.storage), d.color].filter(Boolean).join(' · '), tl(d.price), see(d))));
-  out.push(head('Sattığım cihazlar (' + soldByMe.length + ')'));
+  out.push(head('Satıştaki cihazlar (' + onShop.length + ')'));
+  if (!onShop.length) out.push(empty('Satışta cihaz yok.'));
+  onShop.forEach((d) => out.push(row('on' + d.id, d.name, (dc ? 'Alış ' + tl(d.cost) + ' · ' : '') + [gb(d.storage), d.color].filter(Boolean).join(' · '), tl(d.price), see(d))));
+  out.push(head('Satılan cihazlar (' + soldByMe.length + ')'));
   if (!soldByMe.length) out.push(empty('Henüz satış yok.'));
-  soldByMe.sort((a, b) => b.soldAt - a.soldAt).forEach((d) => out.push(row('sd' + d.id, d.name, [day(d.soldAt), d.soldMethod, d.soldDisc ? 'İndirim ' + tl(d.soldDisc) : '', d.by === me ? 'Alış ' + tl(d.cost) + ' · Kâr ' + tl(profitOf(d)) : ''].filter(Boolean).join(' · '), tl(got(d)), see(d))));
-  const bought = soldMine.filter((d) => d.soldBy !== me);
-  if (bought.length) { out.push(head('Aldığım, başkasının sattığı (' + bought.length + ')')); bought.forEach((d) => out.push(row('bs' + d.id, d.name, 'Alış ' + tl(d.cost) + ' · Kâr ' + tl(profitOf(d)), tl(got(d)), see(d)))); }
+  soldByMe.sort((a, b) => b.soldAt - a.soldAt).forEach((d) => out.push(row('sd' + d.id, d.name, [day(d.soldAt), d.soldMethod, d.soldDisc ? 'İndirim ' + tl(d.soldDisc) : '', window.TEKNIK_DEVCOST() ? 'Alış ' + tl(d.cost) + ' · Kâr ' + tl(profitOf(d)) : ''].filter(Boolean).join(' · '), tl(got(d)), see(d))));
   return out;
  };
  window.TEKNIK_TEAM = (app) => {
@@ -1308,7 +1308,7 @@ Object.assign(Component.prototype, {
     off ? null : h('div', { style: { fontSize: 12, fontWeight: 700, color: '#44444c' } }, 'Girebildiği bölümler'),
     off ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, AREAS.map(([k, l]) => chip(al.includes(k), l, () => set(u, { role: t.role === 'yonetici' ? 'yonetici' : 'ozel', caps: capsOf(t), allow: al.includes(k) ? al.filter((y) => y !== k) : al.concat(k) }), k))),
     off || t.role === 'yonetici' ? null : h('div', { style: { fontSize: 12, fontWeight: 700, color: '#44444c' } }, 'Yapabildiği işlemler'),
-    off || t.role === 'yonetici' ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, CAPS.map(([k, l]) => chip(capsOf(t).includes(k), l, () => set(u, { role: 'ozel', allow: al, caps: capsOf(t).includes(k) ? capsOf(t).filter((y) => y !== k) : capsOf(t).concat(k) }), 'c' + k))),
+    off || t.role === 'yonetici' ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, CAPS.map(([k, l]) => chip(capsOf(t).includes(k), l, () => set(u, { role: 'ozel', allow: al, caps: capsOf(t).includes(k) ? capsOf(t).filter((y) => y !== k) : capsOf(t).concat(k) }), 'c' + k)).concat([chip(!t.hideCost, 'Cihaz alış ve kâr görme', () => set(u, { role: 'ozel', allow: al, caps: capsOf(t), hideCost: !t.hideCost }), 'chc')])),
     off ? null : h('div', { style: { fontSize: 11, color: '#55555e', lineHeight: 1.4 } }, 'Yeni servis kaydı, Teknik Servisim ve Bekleyenler herkese açıktır. Yönetici tüm bölümleri ve bu sayfayı görür.'),
     btn(off ? 'Aktif yap (girişi aç)' : 'Pasif yap (girişi kapat)', () => app.setActive(u, off), off ? 'green' : undefined),
     app.confirmBtn('rm' + u, 'Çalışanı sil', () => app.removeStaff(u))));
@@ -1346,7 +1346,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="db4ccc393a39";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="305397256cc4";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,30000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

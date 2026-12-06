@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="0ba611ea02e5">
+<meta name="tk-build" content="b7d4cb944010">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -607,8 +607,8 @@ Object.assign(Component.prototype, {
    else {
    body.push(stats([['Satışta', on.length], ['Vitrin değeri', tl(sum(on, (d) => d.price))], ['Satılan', sold.length]]), btn(f.adding ? 'Ekleme formunu kapat' : '+ Vitrine cihaz ekle', () => this.setState((st) => ({ form: { adding: !st.form.adding }, err: '' })), 'dark', 'toggle'));
    if (f.adding) body.push((f.photos || []).length ? h('div', { key: 'prev', style: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6, flex: 'none' } }, f.photos.map((url, n) => h('button', { key: n, 'aria-label': 'Seçilen fotoğraf ' + (n + 1) + ' kaldır', onClick: () => this.setState((st) => ({ form: { ...st.form, photos: st.form.photos.filter((_, m) => m !== n) } })), style: { position: 'relative', border: 0, padding: 0, aspectRatio: '1 / 1', borderRadius: 10, overflow: 'hidden', background: '#e8e8ee' } }, h('img', { src: url, alt: '', style: { width: '100%', height: '100%', objectFit: 'cover' } }), h('span', { style: { position: 'absolute', right: 3, top: 3, background: '#fff', borderRadius: 8, padding: '0 6px', fontSize: 12, fontWeight: 800 } }, '×')))) : null, picker('Fotoğraf ekle (' + (f.photos || []).length + '/8)', (urls) => this.setState((st) => ({ form: { ...st.form, photos: (st.form.photos || []).concat(urls).slice(0, 8) }, err: '' }))), this.field('name', 'Model', false, 'Örn. iPhone 14 Pro Max'), h('div', { key: 'cs', style: { display: 'flex', gap: 16 } }, checks), this.field('storage', 'Hafıza', false, 'Örn. 128'), this.field('color', 'Renk', false, 'Örn. Derin Mor'), this.field('note', 'Kondisyon', false, 'Örn. Çiziksiz'), this.field('imei', 'IMEI (isteğe bağlı)', true), ...(window.TEKNIK_COSTFIELD() ? [this.field('cost', 'Alış fiyatı (₺)', true)] : []), this.field('price', 'Satış fiyatı (₺)', true), btn('Vitrine ekle', () => { if (!(f.name || '').trim() || !f.price) return fail('Model ve satış fiyatı girin.'); const id = uid(); const keys = (f.photos || []).map(() => 'photo-' + id + '-' + uid()); this.put({ devices: [{ id, by: window.TEKNIK_ME(), photos: keys, name: f.name.trim(), state: f.state || 'İkinci el', storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: Number(f.cost || 0), price: Number(f.price) }, ...x.devices], ...Object.fromEntries(keys.map((k, n) => [k, f.photos[n]])) }); this.setState({ form: {} }); }, 'green'));
-   body.push(head('Satıştaki cihazlar'), on.length ? grid('on', on) : empty('Vitrinde cihaz yok.'));
-   if (sold.length) body.push(head('Satılanlar'), grid('sold', sold));
+   body.push(head('Cihazlar'), (on.length || sold.length) ? grid('on', on.concat(sold)) : empty('Vitrinde cihaz yok.'));
+   
    }
   }
   if (p === 'satis') {
@@ -1142,7 +1142,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="0ba611ea02e5";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="b7d4cb944010";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="b7d4cb944010">
+<meta name="tk-build" content="9588748735e1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -593,7 +593,8 @@ Object.assign(Component.prototype, {
     h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_OWN(d) ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
     list.length < 8 ? picker('Fotoğraf ekle (' + list.length + '/8)', (urls) => this.addPics(d.id, urls), { minHeight: 32, fontSize: 11, marginTop: 'auto' }) : null,
     cur ? this.confirmBtn('ph' + cur, 'Bu fotoğrafı sil', () => { this.put({ [cur]: '', devices: x.devices.map((y) => y.id === d.id ? { ...y, photos: list.filter((k) => k !== cur) } : y) }); this.setState({ slide: {} }); }) : null,
-    d.soldAt ? null : h('button', { onClick: () => { this.open('satis'); this.setState({ form: { cart: { [d.id]: 1 } } }); }, style: { ...BTN, minHeight: 32, background: '#146c34', color: '#fff', fontSize: 12 } }, 'Sat'),
+    d.soldAt ? null : (f.editId === d.id ? h('div', { key: 'edit', style: { display: 'flex', flexDirection: 'column', gap: 6 } }, this.field('name', 'Model', false), this.field('storage', 'Hafıza (GB)', true), this.field('color', 'Renk', false), checks, this.field('note', 'Kondisyon', false), this.field('imei', 'IMEI', true), ...(window.TEKNIK_COSTFIELD() ? [this.field('cost', 'Alış fiyatı (₺)', true)] : []), this.field('price', 'Satış fiyatı (₺)', true), h('div', { style: { display: 'flex', gap: 6 } }, h('button', { onClick: () => this.setState({ form: {}, err: '' }), style: { ...BTN, flex: 1, minHeight: 34, background: '#ececf1', color: '#0d0d12', fontSize: 12 } }, 'Vazgeç'), h('button', { onClick: () => { if (!(f.name || '').trim() || !Number(f.price)) return fail('Model ve satış fiyatı girin.'); this.put({ devices: x.devices.map((y) => y.id === d.id ? { ...y, name: f.name.trim(), state: f.state || y.state, storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: window.TEKNIK_COSTFIELD() ? Number(f.cost || 0) : y.cost, price: Number(f.price) } : y) }); this.setState({ form: {}, err: '' }); }, style: { ...BTN, flex: 1, minHeight: 34, background: '#5b21b6', color: '#fff', fontSize: 12 } }, 'Kaydet'))) : h('button', { onClick: () => this.setState({ form: { editId: d.id, name: d.name, state: d.state, storage: String(d.storage || '').replace(/\D/g, ''), color: d.color || '', note: d.note || '', imei: d.imei || '', cost: String(d.cost || ''), price: String(d.price || '') }, err: '' }), style: { ...BTN, minHeight: 32, background: '#e1d8f8', color: '#3b1486', fontSize: 12 } }, 'Düzenle')),
+   d.soldAt ? null : h('button', { onClick: () => { this.open('satis'); this.setState({ form: { cart: { [d.id]: 1 } } }); }, style: { ...BTN, minHeight: 32, background: '#146c34', color: '#fff', fontSize: 12 } }, 'Sat'),
     d.soldAt ? null : this.confirmBtn(d.id, 'Sil', () => this.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }))); };
    const line = { display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
    const square = (d) => { return h('div', { key: d.id, role: 'button', tabIndex: 0, 'aria-label': d.name + ' ayrıntıları', onClick: () => this.setState({ slide: {}, cust: d.id, form: {}, ask: null, err: '' }), style: { aspectRatio: '1 / 1', minWidth: 0, background: '#fff', border: 0, borderRadius: 13, padding: 4, display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left', fontFamily: 'inherit', color: '#0d0d12', overflow: 'hidden', boxShadow: '0 3px 10px rgba(30,25,60,.08)' } },
@@ -1142,7 +1143,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="b7d4cb944010";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="9588748735e1";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

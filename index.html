@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="09557fcb0ec5">
+<meta name="tk-build" content="9790d44537e0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -601,7 +601,7 @@ Object.assign(Component.prototype, {
     h('span', { style: { position: 'relative', flex: 1, minHeight: 0, width: '100%', borderRadius: 9, overflow: 'hidden', background: '#e8e8ee', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, this.slides(d), h('span', { style: { pointerEvents: 'none', position: 'absolute', left: 3, bottom: 3, background: '#fff', borderRadius: 7, padding: '0 5px', fontSize: 8, fontWeight: 700 } }, d.soldAt ? 'Satıldı' : 'Vitrinde')),
     h('span', { style: { ...line, fontSize: 11, fontWeight: 800, flex: 'none' } }, d.name),
     h('span', { style: { ...line, fontSize: 9, color: '#55555e', flex: 'none' } }, [gb(d.storage), d.color].filter(Boolean).join(' · ')),
-    h('span', { style: { fontSize: 12, fontWeight: 800, flex: 'none' } }, tl(d.soldAt ? d.soldFor || d.price : d.price)), this.state.delAsk === d.id && !d.soldAt ? h('button', { 'aria-label': d.name + ' sil', onPointerDown: (e) => e.stopPropagation(), onClick: (e) => { e.stopPropagation(); if (!this.state.delSure) return this.setState({ delSure: true }); this.setState({ delAsk: null, delSure: false }); this.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }); }, style: { position: 'absolute', top: 4, right: 4, zIndex: 3, border: 0, borderRadius: 10, padding: '5px 10px', fontSize: 11, fontWeight: 800, background: '#a32014', color: '#fff', fontFamily: 'inherit' } }, this.state.delSure ? 'Emin misin?' : 'Sil') : null); };
+    h('span', { style: { fontSize: 12, fontWeight: 800, flex: 'none' } }, tl(d.soldAt ? d.soldFor || d.price : d.price)), this.state.delAsk === d.id && !d.soldAt ? h('button', { 'aria-label': d.name + ' sil', 'data-delbtn': 1, onPointerDown: (e) => e.stopPropagation(), onClick: (e) => { e.stopPropagation(); if (!this.state.delSure) return this.setState({ delSure: true }); this.setState({ delAsk: null, delSure: false }); this.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }); }, style: { position: 'absolute', top: 4, right: 4, zIndex: 3, border: 0, borderRadius: 10, padding: '5px 10px', fontSize: 11, fontWeight: 800, background: '#a32014', color: '#fff', fontFamily: 'inherit' } }, this.state.delSure ? 'Emin misin?' : 'Sil') : null); };
    const grid = (key, list) => h('div', { key, style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6, flex: 'none' } }, list.map(square));
    const chosen = x.devices.find((d) => d.id === this.state.cust);
    if (chosen) body.push(btn('‹ Tüm cihazlar', () => this.setState({ slide: {}, cust: null, ask: null })), card(chosen));
@@ -1143,11 +1143,11 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="09557fcb0ec5";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="9790d44537e0";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
 document.addEventListener("focusin",(e)=>{if(on(e)){clearTimeout(tm);document.body.classList.add("kb")}});
 document.addEventListener("focusout",()=>{clearTimeout(tm);tm=setTimeout(()=>{const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(a.type||"")))document.body.classList.remove("kb")},120)});
-})()</script></body>
+})()</script><script>document.addEventListener('pointerdown',function(e){var a=window.TEKNIK_APP;if(a&&a.state&&a.state.delAsk&&!(e.target.closest&&e.target.closest('[data-delbtn]')))a.setState({delAsk:null,delSure:false})},true)</script></body>
 </html>

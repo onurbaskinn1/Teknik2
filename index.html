@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="ee56f3e2d971">
+<meta name="tk-build" content="95ce201ae84d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -979,7 +979,7 @@ Object.assign(Component.prototype, {
   const chk = (t, on, fn) => h('label', { key: t, style: { display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, fontWeight: 600 } }, h('input', { type: 'checkbox', checked: on, onChange: fn, style: { width: 18, height: 18, accentColor: '#5b21b6' } }), t);
   const row = (key, list) => h('div', { key, style: { display: 'flex', gap: 16, flexWrap: 'wrap' } }, list);
   const out = [row('cs', [...checks, chk('iPhone', iph, () => set({ iph: !iph }))]), two('r1', [['storage', 'Hafıza (GB)', false, 'Örn. 128'], ['color', 'Renk', false, 'Örn. Derin Mor']]), h('div', { key: 'r2', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 } }, h('div', { key: 'note', style: { display: 'grid', minWidth: 0 } }, app.field('note', 'Kondisyon', false, 'Örn. Çiziksiz')), h('div', { key: 'imei', style: { position: 'relative', display: 'grid', minWidth: 0 } }, app.field('imei', 'IMEI (isteğe bağlı)', true), h('button', { type: 'button', 'aria-label': 'IMEI barkod tara', onClick: () => window.TEKNIK_SCAN((v) => set({ imei: v })), style: { position: 'absolute', right: 5, bottom: 5, width: 32, height: 32, border: 0, borderRadius: 9, background: '#e1d8f8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 } }, h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: '#3b1486', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8' }))))),
-  (f.imei || '').length === 15 ? h('div', { key: 'imeiq', style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 12, fontWeight: 700, color: window.TEKNIK_LUHN(f.imei) ? '#0f5128' : '#8f1c11' } }, window.TEKNIK_LUHN(f.imei) ? 'IMEI geçerli' : 'IMEI numarası hatalı görünüyor', h('button', { type: 'button', onClick: () => { try { navigator.clipboard && navigator.clipboard.writeText(f.imei); } catch (e) {} window.open('https://www.turkiye.gov.tr/imei-sorgulama', '_blank'); }, style: { border: 0, borderRadius: 9, padding: '6px 10px', background: '#e1d8f8', color: '#3b1486', fontSize: 12, fontWeight: 800, fontFamily: 'inherit' } }, 'e-Devlet’te sorgula (IMEI kopyalanır)')) : null,
+  (f.imei || '').length === 15 ? h('div', { key: 'imeiq', style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 12, fontWeight: 700, color: window.TEKNIK_LUHN(f.imei) ? '#0f5128' : '#8f1c11' } }, window.TEKNIK_LUHN(f.imei) ? 'IMEI geçerli' : 'IMEI numarası hatalı görünüyor', h('button', { type: 'button', onClick: () => { try { navigator.clipboard && navigator.clipboard.writeText(f.imei); } catch (e) {} window.open('https://www.turkiye.gov.tr/imei-sorgulama', '_blank'); }, style: { border: 0, borderRadius: 9, padding: '6px 10px', background: '#e1d8f8', color: '#3b1486', fontSize: 12, fontWeight: 800, fontFamily: 'inherit' } }, 'e-Devlet’te sorgula (IMEI kopyalanır)'), h('a', { href: 'sms:11855&body=' + f.imei, style: { borderRadius: 9, padding: '6px 10px', background: '#e1d8f8', color: '#3b1486', fontSize: 12, fontWeight: 800, textDecoration: 'none' } }, 'SMS ile sorgula (11855)')) : null,
    row('gr', [chk('Garanti yok', !var_, () => set({ gar: 'yok' })), chk('Garanti var', var_, () => set({ gar: 'var' }))])];
   const r3 = []; if (iph) r3.push(['pil', 'Pil sağlığı (%)', true, 'Örn. 92']); if (var_) r3.push(['garay', 'Garanti süresi (ay)', true, 'Örn. 12']);
   if (r3.length) out.push(two('r3', r3));
@@ -1206,7 +1206,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="ee56f3e2d971";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="95ce201ae84d";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

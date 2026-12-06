@@ -42,4 +42,5 @@ Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
 - Müşteri linke dokununca cihaz.html sayfasında fotoğrafları, model, hafıza, renk, pil sağlığı, garanti, kondisyon ve fiyatı görür. Alış fiyatı ve IMEI gösterilmez.
 - Sayfadaki "WhatsApp'tan yaz" ve "Ara" düğmeleri Profil'deki işletme telefonunu kullanır.
 - Kurulumda paylasim.sql dosyasını SQL Editor'de bir kez çalıştır (veritabani.sql içinde de var). cihaz.html dosyasını diğer dosyalarla birlikte yükle.
-- WhatsApp'taki link önizlemesinde cihazın fotoğrafı, adı ve fiyatı netlify/edge-functions klasöründeki iki küçük fonksiyonla çıkar. Bunlar yalnızca site Netlify'a GitHub bağlantısıyla (veya Netlify CLI ile) yüklenince çalışır; sürükle-bırak (Drop) ile yüklenen sitede önizleme genel görünür, sayfa yine çalışır.
+- WhatsApp önizlemesindeki fotoğraf, ad ve fiyat için GitHub'daki "Vitrin önizlemeleri" otomatik işi her 5 dakikada bir c/ klasörüne her cihaz için bir sayfa üretir (scripts/vitrin-onizleme.mjs). Yeni eklenen cihazın fotoğraflı önizlemesi 5-10 dakika içinde hazır olur; uygulama hazır olmayanı paylaşırken uyarır. c/ klasörünü elle düzenleme.
+- Paylaşılan link önizleme sayfası henüz yoksa 404.html müşteriyi cihazın canlı sayfasına yönlendirir.

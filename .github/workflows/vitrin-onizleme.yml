@@ -1,0 +1,47 @@
+name: Vitrin önizlemeleri
+
+# Her 5 dakikada bir vitrindeki cihazlar için WhatsApp önizleme sayfalarını (c/ klasörü) günceller.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cihaz.html', 'scripts/vitrin-onizleme.mjs', '.github/workflows/vitrin-onizleme.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: vitrin-onizleme
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Sayfaları üret
+        run: node scripts/vitrin-onizleme.mjs
+      - name: Değişiklik varsa yayınla
+        run: |
+          git add -A c
+          if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
+          git config user.name "vitrin-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vitrin önizlemeleri güncellendi"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then echo "PUSHED=1" >> "$GITHUB_ENV"; exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Siteyi yeniden yayınlat
+        if: env.PUSHED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages derlemesi istenemedi; site bir sonraki derlemede güncellenir."

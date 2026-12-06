@@ -59,7 +59,8 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
   const tl = (n) => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
   const fail = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
-  const id = new URLSearchParams(location.search).get('id') || '';
+  const id = window.CIHAZ_ID || new URLSearchParams(location.search).get('id') || '';
+  const ROOT = window.CIHAZ_ROOT || '';
   const CFG = window.TEKNIK_CONFIG || {};
   if (!/^[a-z0-9]{4,24}$/.test(id)) return fail('Bu bağlantı geçersiz. Lütfen satıcıdan yeni bağlantı isteyin.');
   if (!CFG.url || !CFG.key) return fail('Sayfa ayarları eksik.');
@@ -80,7 +81,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     m.textContent = '';
 
     // shop header
-    const sh = el('div', 'shop'); const ic = el('img'); ic.src = 'icon.png'; ic.alt = '';
+    const sh = el('div', 'shop'); const ic = el('img'); ic.src = ROOT + 'icon.png'; ic.alt = '';
     const st = el('div'); st.append(el('b', '', shop.name || 'Vitrin'), el('small', '', 'Vitrindeki cihaz'));
     sh.append(ic, st); m.append(sh);
 

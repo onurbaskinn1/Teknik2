@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="0a36aa2342b8">
+<meta name="tk-build" content="e8aabe2ebc56">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -1001,12 +1001,29 @@ Object.assign(Component.prototype, {
   return out;
  };
  window.TEKNIK_DEVCHECK = (f) => { if (!f.brand) return 'Marka seçin.'; if (f.gar === 'var') { const g = Number(f.garay); if (!g) return 'Garanti ay sayısını girin.'; if (g > 120) return 'Garanti süresi en fazla 120 ay olabilir.'; } if (window.TEKNIK_ISIPH(f) && f.pil) { const p = Number(f.pil); if (p < 1 || p > 100) return 'Pil sağlığı 1 ile 100 arasında olmalı.'; } return ''; };
- window.TEKNIK_SHARELINK = (d) => new URL('cihaz.html?id=' + encodeURIComponent(d.id), location.href.split('?')[0].split('#')[0]).href;
+ // Paylaşım: önizleme sayfası (c/<id>.html) GitHub'daki otomatik iş tarafından birkaç dakikada bir üretilir.
+ let shareReady = null, shareLoading = null, shareAgain = null;
+ const loadShareReady = () => shareLoading || (shareLoading = fetch('c/liste.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.json() : { ids: [] }).then((j) => { shareReady = new Set(j.ids || []); }).catch(() => {}).finally(() => { shareLoading = null; }));
+ loadShareReady(); setInterval(() => { if (!document.hidden) loadShareReady(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShareReady(); });
+ const shareMsg = (t) => { const a = window.TEKNIK_APP; if (a) a.setState({ err: t }); };
+ window.TEKNIK_SHARELINK = (d) => new URL('c/' + encodeURIComponent(d.id) + '.html', location.href.split('?')[0].split('#')[0]).href;
  window.TEKNIK_SHARE = (d) => {
   const link = window.TEKNIK_SHARELINK(d);
+  if (shareReady && !shareReady.has(d.id) && shareAgain !== d.id) {
+   shareAgain = d.id; setTimeout(() => { if (shareAgain === d.id) shareAgain = null; }, 15000); loadShareReady();
+   return shareMsg('Bu cihazın WhatsApp fotoğraflı önizlemesi hazırlanıyor (en fazla 5-10 dakika). Fotoğraflı gitmesi için biraz sonra paylaş. Yine de şimdi göndermek için paylaş düğmesine tekrar dokun.');
+  }
+  shareAgain = null;
   const info = [d.name, d.storage, d.color].filter(Boolean).join(' · ') + (d.price && !d.soldAt ? ' · ' + Number(d.price).toLocaleString('tr-TR') + ' ₺' : '');
-  const url = 'https://wa.me/?text=' + encodeURIComponent(info + '\nFotoğraflar ve detaylar: ' + link);
-  const w = window.open(url, '_blank'); if (!w) location.href = url;
+  const text = info + '\n' + link;
+  try { navigator.clipboard && navigator.clipboard.writeText(link).catch(() => {}); } catch (e) {}
+  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  if (!mobile) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); return; }
+  // whatsapp:// uygulamayı açar ama bu sayfadan ayrılmaz; geri dönünce Cihazlarım ekranı yerinde kalır.
+  let left = false; const gone = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', gone);
+  setTimeout(() => { document.removeEventListener('visibilitychange', gone); if (!left && !document.hidden) shareMsg('WhatsApp açılamadı. Link kopyalandı; WhatsApp\'ta sohbete yapıştırabilirsin.'); }, 2500);
+  const a = document.createElement('a'); a.href = 'whatsapp://send?text=' + encodeURIComponent(text); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
  };
  window.TEKNIK_SHAREICON = (size, color) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13' }));
  window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0 });
@@ -1384,7 +1401,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="0a36aa2342b8";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="e8aabe2ebc56";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="1459cbce513f">
+<meta name="tk-build" content="72f9bf629967">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -947,6 +947,7 @@ Object.assign(Component.prototype, {
   if (s.sync === 'offline') return screen(title, h('p', { role: 'status', style: { margin: 0, textAlign: 'center' } }, 'Sunucuya bağlanılamıyor, tekrar deneniyor...'));
   if (s.sync === 'login') return screen(title, h('form', { onSubmit: (e) => { e.preventDefault(); const f = e.target.elements; this.login(f.email.value, f.password.value); }, style: { display: 'flex', flexDirection: 'column', gap: 12 } }, field('Kullanıcı adı', { name: 'email', type: 'text', autoComplete: 'username', autoCapitalize: 'none', autoCorrect: 'off', required: true }), field('Şifre', { name: 'password', type: 'password', autoComplete: 'current-password', required: true }), h('button', { disabled: s.loginBusy, style: { height: 50, border: 0, borderRadius: 14, background: '#111114', color: '#fff', font: '700 16px -apple-system,sans-serif' } }, s.loginBusy ? 'Giriş yapılıyor...' : 'Giriş yap')), h('div', { role: 'alert', style: { color: '#8f1c11', fontSize: 13, fontWeight: 700, textAlign: 'center' } }, s.loginError || ''));
   teamNow = (s.extra || {}).team || {};
+ window.TEKNIK_APP = this;
  if ((s.extra || {}).layout && (s.extra.layout.order || s.extra.layout.hidden)) store.set('tk-layout', s.extra.layout);
   return render.call(this);
  };
@@ -1083,16 +1084,33 @@ Object.assign(Component.prototype, {
   if (passive.length) { out.push(head('Pasif çalışanlar (' + passive.length + ')')); passive.forEach((u) => card(u, true)); }
   return out;
  };
+
+ // ---- error log: every staff phone can only add rows to the "hatalar" table, nobody can read them back ----
+ let sent = 0; const seen = new Set();
+ const report = async (kind, msg, detail) => {
+  try {
+   if (!session || !URL_ || sent >= 20) return;
+   const key = kind + String(msg).slice(0, 80); if (kind === 'hata' && seen.has(key)) return; seen.add(key); sent++;
+   const app = window.TEKNIK_APP, st = (app && app.state) || {};
+   const ctx = { page: st.page || (st.formOpen ? 'form' : st.listOpen ? 'liste' : st.detailOpen ? 'detay' : 'ana'), sync: st.sync, kayit: st.sel || null, kayitSayisi: (st.records || []).length, build: (document.querySelector('meta[name=tk-build]') || {}).content, ...(detail || {}) };
+   if (Date.now() > session.until - 60000) await renew();
+   await fetch(URL_ + '/rest/v1/hatalar', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + session.access, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ kind, page: ctx.page, msg: String(msg).slice(0, 500), detail: JSON.stringify(ctx).slice(0, 3000), ua: navigator.userAgent.slice(0, 200) }) });
+  } catch (e) {}
+ };
+ window.addEventListener('error', (e) => { if (e.message && !/ResizeObserver|Script error/.test(e.message)) report('hata', e.message, { at: (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno, stack: e.error && e.error.stack ? String(e.error.stack).slice(0, 1200) : '' }); });
+ window.addEventListener('unhandledrejection', (e) => { const r = e.reason; report('hata', (r && r.message) || String(r), { stack: r && r.stack ? String(r.stack).slice(0, 1200) : '' }); });
  window.TEKNIK_PROFILE = (app) => [
   h('div', { key: 'who', style: { fontSize: 12, color: '#55555e', paddingTop: 8 } }, 'Giriş yapan: ' + String((session || {}).email || '').replace('@teknik2.com', '')),
   h('textarea', { key: 'imp', 'aria-label': 'Yedek metni', placeholder: 'Eski uygulamadan kopyaladığın yedek metnini buraya yapıştır', value: (app.state.form || {}).backup || '', onChange: (e) => { const v = e.target.value; app.setState((st) => ({ form: { ...st.form, backup: v } })); }, style: { minHeight: 80, border: '1px solid #d4d4dc', borderRadius: 12, padding: 10, flex: 'none' } }),
   btn('Yedeği içe aktar', () => app.importBackup((app.state.form || {}).backup || '')),
+  h('textarea', { key: 'bug', 'aria-label': 'Sorun bildir', placeholder: 'Bir sorun mu gördün? Ne olduğunu kısaca yaz', value: (app.state.form || {}).bug || '', onChange: (e) => { const v = e.target.value; app.setState((st) => ({ form: { ...st.form, bug: v } })); }, style: { minHeight: 70, border: '1px solid #d4d4dc', borderRadius: 10, padding: 10, font: '400 14px -apple-system,sans-serif', marginTop: 8 } }),
+  btn('Sorun bildir', () => { const t = ((app.state.form || {}).bug || '').trim(); if (!t) return app.setState({ err: 'Önce sorunu yaz.' }); report('bildirim', t, {}); app.setState((st) => ({ form: { ...st.form, bug: '' }, err: 'Sorun bildirildi, teşekkürler.' })); }),
   btn('Çıkış yap', () => { if (app.state.sync === 'error') return app.setState({ err: 'Kaydedilmemiş bilgi var. Bağlantı gelince tekrar deneyin.' }); app.logout(); }, 'red')
  ];
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="1459cbce513f";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="72f9bf629967";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script></body>

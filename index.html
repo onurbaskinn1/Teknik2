@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="31bce9bc2f54">
+<meta name="tk-build" content="f74b3410b934">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -1128,7 +1128,7 @@ Object.assign(Component.prototype, {
   const profitOf = (d) => got(d) - Number(d.cost || 0) - fee(got(d), d.soldMethod);
   const out = [stats([['Vitrin değerim', tl(sum(onShop, (d) => d.price)), '#e4dbfa'], ['Net kârım', tl(sum(soldMine, profitOf)), '#d8f0df']]),
    stats([['Aldığım cihaz', mineDev.length + ' adet'], ['Toplam alış', tl(sum(mineDev, (d) => d.cost))], ['Sattığım', soldByMe.length + ' adet']]),
-   btn('+ Yeni satış', () => app.open('satis'), 'dark'), btn('+ Cihaz ekle', () => { app.open('cihaz'); app.setState({ form: { adding: true } }); }, '')];
+   ];
   const see = (d) => () => { app.open('cihaz'); app.setState({ cust: d.id }); };
   out.push(head('Aldığım cihazlar · satışta (' + onShop.length + ')'));
   if (!onShop.length) out.push(empty('Satışta cihazın yok.'));
@@ -1224,7 +1224,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="31bce9bc2f54";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="f74b3410b934";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,300000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

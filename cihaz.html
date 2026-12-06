@@ -70,14 +70,24 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
   const tl = (n) => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
   const fail = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); others(''); };
-  const id = window.CIHAZ_ID || new URLSearchParams(location.search).get('id') || '';
+  const params = new URLSearchParams(location.search);
+  let id = window.CIHAZ_ID || params.get('id') || '';
+  const kod = String(window.CIHAZ_KOD || params.get('k') || '');
   const ROOT = window.CIHAZ_ROOT || '';
   const CFG = window.TEKNIK_CONFIG || {};
+  const API = String(CFG.url || '').replace(/\/+$/, '');
+  const FOTO = API + '/functions/v1/vitrin-foto';
+  const okId = (x) => /^[a-z0-9]{4,24}$/.test(x || '');
+  const rpc = (n, b) => fetch(API + '/rest/v1/rpc/' + n, {
+    method: 'POST', cache: 'no-store',
+    headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(b || {})
+  }).then((r) => r.ok ? r.json() : Promise.reject(r.status));
 
-  // Vitrindeki diğer satıştaki cihazlar (c/vitrin.json, birkaç dakikada bir otomatik güncellenir).
+  // Vitrindeki diğer satıştaki cihazlar: her açılışta veritabanından canlı okunur.
   function others(exclude, all) {
-    fetch(ROOT + 'c/vitrin.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((v) => {
-      const list = ((v && v.devices) || []).filter((x) => x && /^[a-z0-9]{4,24}$/.test(x.id) && x.id !== exclude);
+    rpc('vitrin_satista').then((v) => {
+      const list = ((v && v.devices) || []).filter((x) => x && okId(x.id) && x.id !== exclude);
       if (!list.length) { if (all) fail2('Şu an vitrinde satışta cihaz yok.'); return; }
       if (all && v.shop) document.title = v.shop + ' · Vitrin';
       const sec = el('section', 'others');
@@ -85,29 +95,26 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
       sec.append(el('p', 'hint', all ? list.length + ' cihaz satışta. Detay için dokunun.' : 'Bu cihaz size uygun değilse vitrindeki diğer seçeneklere göz atın.'));
       const g = el('div', 'ogrid');
       list.forEach((x) => {
-        const a = el('a', 'oc'); a.href = ROOT + 'c/' + x.id + '.html';
+        const a = el('a', 'oc'); a.href = ROOT + 'cihaz.html?id=' + x.id;
         const ph = el('div', 'ph');
-        if (x.img && /^[a-z0-9]{4,24}-[a-f0-9]{10}\.(jpg|png|webp)$/.test(x.img)) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = ROOT + 'c/' + x.img; ph.append(im); } else ph.textContent = 'Fotoğraf yok';
+        if (x.foto) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = FOTO + '?id=' + x.id + '&v=' + encodeURIComponent(x.foto); ph.append(im); } else ph.textContent = 'Fotoğraf yok';
         const tx = el('div', 'tx');
         tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
         if (x.price) tx.append(el('span', '', tl(x.price)));
         a.append(ph, tx); g.append(a);
       });
       sec.append(g); if (all) m.textContent = ''; m.append(sec);
-    }).catch(() => { if (all) fail2('Vitrin yüklenemedi. Sayfayı yenileyin.'); });
+    }).catch(() => { if (all) fail2('Vitrin yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'); });
   }
   const fail2 = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
-  if (!id && (window.VITRIN_ALL || new URLSearchParams(location.search).has('vitrin'))) { fail2('Vitrin yükleniyor...'); return others('', true); }
-  if (!/^[a-z0-9]{4,24}$/.test(id)) return fail('Bu bağlantı geçersiz. Lütfen satıcıdan yeni bağlantı isteyin.');
-  if (!CFG.url || !CFG.key) return fail('Sayfa ayarları eksik.');
+  if (!API || !CFG.key) return fail2('Sayfa ayarları eksik.');
+  if (!id && !kod && (window.VITRIN_ALL || params.has('vitrin'))) { fail2('Vitrin yükleniyor...'); return others('', true); }
 
-  fetch(String(CFG.url).replace(/\/+$/, '') + '/rest/v1/rpc/vitrin_cihaz', {
-    method: 'POST', cache: 'no-store',
-    headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_id: id })
-  }).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((d) => {
-    if (!d) return fail('Bu cihaz artık vitrinde değil.');
-    render(d);
+  const find = /^\d{1,7}$/.test(kod) ? rpc('vitrin_kod_cihaz', { p_kod: Number(kod) }) : Promise.resolve(id);
+  find.then((x) => {
+    if (!okId(x)) return fail(kod || id ? 'Bu cihaz artık vitrinde değil.' : 'Bu bağlantı geçersiz. Lütfen satıcıdan yeni bağlantı isteyin.');
+    id = x;
+    return rpc('vitrin_cihaz', { p_id: id }).then((d) => d ? render(d) : fail('Bu cihaz artık vitrinde değil.'));
   }).catch(() => fail('Bilgiler yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'));
 
   function render(d) {

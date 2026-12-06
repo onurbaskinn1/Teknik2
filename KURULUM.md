@@ -38,10 +38,9 @@ Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
 - IMEI ekranı resmi kayıt sorgusu yapmaz.
 
 ## Vitrin paylaşımı
-- Cihazlarım ekranında her cihazın sol üst köşesindeki yeşil paylaş düğmesi WhatsApp'ı açar; kişiyi seçip gönder.
-- Müşteri linke dokununca cihaz.html sayfasında fotoğrafları, model, hafıza, renk, pil sağlığı, garanti, kondisyon ve fiyatı görür. Alış fiyatı ve IMEI gösterilmez.
-- Sayfadaki "WhatsApp'tan yaz" ve "Ara" düğmeleri Profil'deki işletme telefonunu kullanır.
-- Kurulumda paylasim.sql dosyasını SQL Editor'de bir kez çalıştır (veritabani.sql içinde de var). cihaz.html dosyasını diğer dosyalarla birlikte yükle.
-- WhatsApp önizlemesindeki fotoğraf, ad ve fiyat için GitHub'daki "Vitrin önizlemeleri" otomatik işi her 5 dakikada bir c/ klasörüne her cihaz için bir sayfa üretir (scripts/vitrin-onizleme.mjs). Yeni eklenen cihazın fotoğraflı önizlemesi 5-10 dakika içinde hazır olur; uygulama hazır olmayanı paylaşırken uyarır. c/ klasörünü elle düzenleme.
-- Paylaşılan link önizleme sayfası henüz yoksa 404.html müşteriyi cihazın canlı sayfasına yönlendirir.
-- Müşteri sayfasının altında "Diğer cihazlarımız" bölümü vitrinde satıştaki diğer cihazları gösterir (c/vitrin.json). Cihazlarım ekranındaki "Tüm vitrini WhatsApp ile gönder" düğmesi bütün vitrini tek linkle (c/vitrin.html) gönderir.
+- Cihazlarım ekranında her cihazın sol üst köşesindeki yeşil paylaş düğmesi WhatsApp'ı açar; "Satıştaki cihazlar" başlığının yanındaki yeşil yuvarlak düğme bütün vitrini gönderir.
+- Müşteri linke dokununca cihazın fotoğraflarını, özelliklerini, fiyatını ve altında "Diğer cihazlarımız" listesini görür. Hepsi veritabanından canlı okunur: cihaz ekleme/silme/satış anında görünür. Alış fiyatı ve IMEI gösterilmez.
+- Her cihaz veritabanına ilk geldiğinde kalıcı bir link numarası alır (vitrin_kod tablosu). Link c/k/<numara>.html biçimindedir; bu sayfalar önceden hazırdır ve WhatsApp önizlemesindeki fotoğrafı Supabase'deki vitrin-foto fonksiyonundan canlı alır.
+- Kurulum: paylasim.sql ve paylasim-anlik.sql dosyalarını SQL Editor'de sırayla bir kez çalıştır; supabase/functions/vitrin-foto fonksiyonunu "JWT doğrulaması kapalı" olarak yükle.
+- GitHub'daki "Vitrin önizlemeleri" işi saatte bir c/k/ havuzunu gerekirse büyütür (scripts/vitrin-onizleme.mjs). c/ klasörünü elle düzenleme.
+- "Ara" ve "WhatsApp'tan yaz" düğmeleri Profil'deki işletme telefonunu kullanır.

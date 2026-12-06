@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="1638b78ecf1a">
+<meta name="tk-build" content="66bb81794b48">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -812,6 +812,7 @@ Object.assign(Component.prototype, {
  };
  let renewing = null;
  const renew = () => renewing || (renewing = auth('refresh_token', { refresh_token: session.refresh }).finally(() => { renewing = null; }));
+ window.TEKNIK_RPC = (n, b) => api('rpc/' + n, { method: 'POST', body: JSON.stringify(b || {}) });
  const api = async (path, opt = {}, retried) => {
   if (!session) { const e = new Error('login'); e.status = 401; throw e; }
   if (Date.now() > session.until - 60000) await renew();
@@ -1001,17 +1002,20 @@ Object.assign(Component.prototype, {
   return out;
  };
  window.TEKNIK_DEVCHECK = (f) => { if (!f.brand) return 'Marka seçin.'; if (f.gar === 'var') { const g = Number(f.garay); if (!g) return 'Garanti ay sayısını girin.'; if (g > 120) return 'Garanti süresi en fazla 120 ay olabilir.'; } if (window.TEKNIK_ISIPH(f) && f.pil) { const p = Number(f.pil); if (p < 1 || p > 100) return 'Pil sağlığı 1 ile 100 arasında olmalı.'; } return ''; };
- // Paylaşım: önizleme sayfası (c/<id>.html) GitHub'daki otomatik iş tarafından birkaç dakikada bir üretilir.
- let shareReady = null, shareLoading = null, shareAgain = null;
- const loadShareReady = () => shareLoading || (shareLoading = fetch('c/liste.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.json() : { ids: [] }).then((j) => { shareReady = new Set(j.ids || []); }).catch(() => {}).finally(() => { shareLoading = null; }));
- loadShareReady(); setInterval(() => { if (!document.hidden) loadShareReady(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShareReady(); });
+ // Paylaşım: her cihazın kalıcı link numarası var (veritabanı verir); c/k/<numara>.html sayfaları önceden hazır,
+ // önizleme fotoğrafı ve sayfa içeriği canlı gelir. Yeni eklenen cihaz da hemen paylaşılabilir.
+ let shareKod = {}, shareLoading = null, shareAgain = null;
+ const loadShareKod = () => shareLoading || (shareLoading = (window.TEKNIK_RPC ? window.TEKNIK_RPC('vitrin_kodlar') : Promise.reject()).then((j) => { if (j && typeof j === 'object') shareKod = j; }).catch(() => {}).finally(() => { shareLoading = null; }));
+ setTimeout(loadShareKod, 1500); setInterval(() => { if (!document.hidden) loadShareKod(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadShareKod(); });
  const shareMsg = (t) => { const a = window.TEKNIK_APP; if (a) a.setState({ err: t }); };
- window.TEKNIK_SHARELINK = (d) => new URL('c/' + encodeURIComponent(d.id) + '.html', location.href.split('?')[0].split('#')[0]).href;
+ const siteBase = () => location.href.split('?')[0].split('#')[0];
+ window.TEKNIK_SHARELINK = (d) => shareKod[d.id] ? new URL('c/k/' + shareKod[d.id] + '.html', siteBase()).href : null;
  window.TEKNIK_SHARE = (d) => {
-  const link = window.TEKNIK_SHARELINK(d);
-  if (shareReady && !shareReady.has(d.id) && shareAgain !== d.id) {
-   shareAgain = d.id; setTimeout(() => { if (shareAgain === d.id) shareAgain = null; }, 15000); loadShareReady();
-   return shareMsg('Bu cihazın WhatsApp fotoğraflı önizlemesi hazırlanıyor (en fazla 5-10 dakika). Fotoğraflı gitmesi için biraz sonra paylaş. Yine de şimdi göndermek için paylaş düğmesine tekrar dokun.');
+  let link = window.TEKNIK_SHARELINK(d);
+  if (!link) {
+   loadShareKod();
+   if (shareAgain !== d.id) { shareAgain = d.id; setTimeout(() => { if (shareAgain === d.id) shareAgain = null; }, 15000); return shareMsg('Paylaşım linki hazırlanıyor. Birkaç saniye sonra paylaş düğmesine tekrar dokun.'); }
+   link = new URL('cihaz.html?id=' + encodeURIComponent(d.id), siteBase()).href;
   }
   shareAgain = null;
   const info = [d.name, d.storage, d.color].filter(Boolean).join(' · ') + (d.price && !d.soldAt ? ' · ' + Number(d.price).toLocaleString('tr-TR') + ' ₺' : '');
@@ -1028,7 +1032,7 @@ Object.assign(Component.prototype, {
   const a = document.createElement('a'); a.href = 'whatsapp://send?text=' + encodeURIComponent(text); a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
  };
  window.TEKNIK_SHAREALL = (shop, count) => {
-  const link = new URL('c/vitrin.html', location.href.split('?')[0].split('#')[0]).href;
+  const link = new URL('c/vitrin.html', siteBase()).href;
   sendWA((shop ? shop + ' vitrinindeki cihazlar' : 'Vitrindeki cihazlarımız') + (count ? ' (' + count + ' cihaz)' : '') + '\n' + link, link);
  };
  window.TEKNIK_CHATICON = (size) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5A8.4 8.4 0 1 1 20.5 11.6z' }), React.createElement('path', { d: 'M8.5 11.5h7M8.5 8.5h5' }));
@@ -1408,7 +1412,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="1638b78ecf1a";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="66bb81794b48";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

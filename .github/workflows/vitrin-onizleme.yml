@@ -1,9 +1,10 @@
 name: Vitrin önizlemeleri
 
-# Her 5 dakikada bir vitrindeki cihazlar için WhatsApp önizleme sayfalarını (c/ klasörü) günceller.
+# Hazır link sayfası havuzunu (c/k/) büyütür ve dükkan adını günceller. Cihaz bilgileri ve fotoğraflar
+# müşteri sayfasında canlı okunduğu için bu işin sık çalışması gerekmez.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

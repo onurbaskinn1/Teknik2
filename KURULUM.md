@@ -1,0 +1,38 @@
+# Teknik2 kurulumu
+
+Tahmini süre: 20-30 dakika. Bilgisayardan yapmak daha kolaydır.
+
+## 1. Veritabanı (Supabase)
+1. supabase.com adresinde hesap aç, "New project" ile proje oluştur (yakın bölge: Frankfurt).
+2. SQL Editor > veritabani.sql dosyasının tamamını yapıştır > Run.
+3. Aynı yerde, e-postaları kendininkilerle değiştirip çalıştır:
+   insert into public.staff (email) values ('sen@ornek.com'), ('calisan@ornek.com');
+
+## 2. Kullanıcılar
+1. Authentication > Users > Add user: her çalışan için e-posta ve şifre oluştur ("Auto confirm user" açık).
+2. Authentication ayarlarında yeni üye kaydını kapat (Allow new users to sign up).
+
+## 3. Ayar dosyası
+Project Settings içinden Project URL ve Publishable (anon) key değerlerini config.js içine yaz.
+"secret" veya "service_role" anahtarını hiçbir dosyaya yazma.
+
+## 4. Yayınlama
+1. app.netlify.com/drop adresine teknik2-uygulama klasörünü sürükleyip bırak, hesabınla sahiplen.
+2. Sana https ile başlayan bir adres verir. İstersen site adını değiştir veya kendi alan adını bağla.
+
+## 5. Telefonlara kurma
+Adresi iPhone'da Safari ile aç > Paylaş > Ana Ekrana Ekle > simgeden açıp giriş yap.
+
+## 6. Eski kayıtları taşıma
+Eski uygulama: Profil > "Yedek metnini kopyala".
+Yeni uygulama: Profil > metni yapıştır > "Yedeği içe aktar".
+Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
+
+## Bilmen gerekenler
+- Başka telefonda yapılan değişiklik yaklaşık 8 saniye içinde görünür.
+- İnternet gerekir. Kırmızı "Kaydedilemedi" uyarısı varken uygulamayı kapatma.
+- Çalışan listesindeki herkes her şeyi (muhasebe ve kasa dahil) görür ve değiştirir.
+- Ücretsiz Supabase planında bir hafta çok az kullanılan proje duraklatılır. Otomatik yedek ve kesintisiz çalışma için ücretli planı değerlendir.
+- Bir çalışan ayrılırsa: delete from public.staff where email = 'calisan@ornek.com'; ve Users listesinden sil.
+- Güncelleme gelince config.js dosyanı koru, diğer dosyaları değiştirip klasörü tekrar yükle.
+- IMEI ekranı resmi kayıt sorgusu yapmaz.

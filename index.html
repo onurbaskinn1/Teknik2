@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Teknik2">
 <title>Teknik2</title>
-<meta name="tk-build" content="29a483747274">
+<meta name="tk-build" content="db4ccc393a39">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#f1f1f5">
@@ -674,15 +674,15 @@ Object.assign(Component.prototype, {
    body.push(h('div', { key: 'note', style: { fontSize: 11, color: '#55555e', lineHeight: 1.5 } }, 'Resmi kayıt durumu (yurt içi / yurt dışı, çalıntı vb.) bu uygulamadan sorgulanamıyor.'));
   }
   if (p === 'muhasebe') {
-   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt && window.TEKNIK_OWN(d));
+   const paid = recs.filter((r) => r.paidAt), sold = x.devices.filter((d) => d.soldAt && (window.TEKNIK_OWN(d) || window.TEKNIK_SOLDME(d)));
    const box = (title, count, money, profit, bg, go) => h('button', { key: title, 'aria-label': title + ' muhasebesi', onClick: go, style: { border: 0, borderRadius: 18, background: bg, padding: '14px 12px', minHeight: 150, display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left', fontFamily: 'inherit', color: '#0d0d12', minWidth: 0, boxShadow: '0 4px 12px rgba(30,25,60,.08)' } }, h('span', { style: { fontSize: 16, fontWeight: 800 } }, title), h('span', { style: { fontSize: 11, color: '#44444c' } }, count), h('span', { style: { marginTop: 'auto', fontSize: 11, color: '#44444c' } }, 'Toplam para'), h('span', { style: { fontSize: 18, fontWeight: 800 } }, tl(money)), h('span', { style: { fontSize: 11, fontWeight: 700, color: '#0f5128' } }, 'Net kâr ' + tl(profit)));
    body.push(h('div', { key: 'two', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 } },
     (window.TEKNIK_ACCFULL() ? box : () => null)('Teknik', paid.length + ' ödemesi alınan servis', sum(paid, (r) => r.price), sum(paid, (r) => r.price - r.cost - fee(r.price, r.method)), '#e4dbfa', () => { this.home(); this.setState({ acc: 'main', accSel: null }); }),
-    box('Cihaz', sold.length + ' satılan cihaz', sum(sold, (d) => d.soldFor || d.price), sum(sold, (d) => (d.soldFor || d.price) - d.cost - fee(d.soldFor || d.price, d.soldMethod || (x.sales.find((s) => s.items.some((i) => i.id === d.id)) || {}).method)), '#d8f0df', () => this.open('muhcihaz'))));
+    box('Cihaz', sold.length + ' satılan cihaz', sum(sold, (d) => d.soldFor || d.price), sum(sold.filter((d) => window.TEKNIK_OWN(d)), (d) => (d.soldFor || d.price) - d.cost - fee(d.soldFor || d.price, d.soldMethod || (x.sales.find((s) => s.items.some((i) => i.id === d.id)) || {}).method)), '#d8f0df', () => this.open('muhcihaz'))));
   }
   if (p === 'muhcihaz') {
    const saleOf = (d) => x.sales.find((s) => s.items.some((i) => i.id === d.id));
-   const sold = x.devices.filter((d) => d.soldAt && window.TEKNIK_OWN(d)).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
+   const sold = x.devices.filter((d) => d.soldAt && (window.TEKNIK_OWN(d) || window.TEKNIK_SOLDME(d))).sort((a, b) => b.soldAt - a.soldAt).map((d) => ({ ...d, own: window.TEKNIK_OWN(d), got: Number(d.soldFor || d.price), way: d.soldMethod || (saleOf(d) || {}).method || 'Belirtilmedi' }));
    const d = sold.find((y) => y.id === this.state.cust);
    if (d) {
     const way = f.way || d.way;
@@ -692,9 +692,9 @@ Object.assign(Component.prototype, {
    } else {
     const pick = f.pick, list = sold.filter((y) => !pick || y.way === pick);
     if (!list.length) body.push(empty(pick ? pick + ' ile satılan cihaz yok.' : 'Henüz satılan cihaz yok.'));
-    list.forEach((y) => body.push(row(y.id, y.name, [day(y.soldAt), y.way, (y.giftCost ? 'Alış ' + tl(y.cost - y.giftCost) + ' + hediye ' + tl(y.giftCost) : 'Alış ' + tl(y.cost)), 'Kâr ' + tl(y.got - y.cost - fee(y.got, y.way))].join(' · '), tl(y.got), () => this.setState({ cust: y.id, form: { cost: String(y.cost || ''), price: String(y.got) }, err: '' }))));
+    list.forEach((y) => body.push(row(y.id, y.name, [day(y.soldAt), y.way, ...(!y.own ? [] : [(y.giftCost ? 'Alış ' + tl(y.cost - y.giftCost) + ' + hediye ' + tl(y.giftCost) : 'Alış ' + tl(y.cost)), 'Kâr ' + tl(y.got - y.cost - fee(y.got, y.way))])].join(' · '), tl(y.got), y.own ? () => this.setState({ cust: y.id, form: { cost: String(y.cost || ''), price: String(y.got) }, err: '' }) : undefined)));
     if (pick) body.unshift(head(pick + ' ödemeleri · Toplam: ' + tl(sum(list, (y) => y.got))), pick === 'POS' ? posCard(list.map((y) => y.got)) : null);
-    else body.push(head('Ödeme yöntemine göre'), stats(['Nakit', 'POS', 'IBAN'].map((m) => [(pick === m ? '✓ ' : '') + m, tl(sum(sold.filter((y) => y.way === m), (y) => y.got)), pick === m ? '#e4dbfa' : '#fff', () => this.setState({ form: pick === m ? {} : { pick: m } })])), stats([['Alış maliyeti', tl(sum(sold, (y) => y.cost)), '#fbe0dc'], ['Net kâr', tl(sum(sold, (y) => y.got - y.cost - fee(y.got, y.way))), '#e4dbfa'], ['Toplam para', tl(sum(sold, (y) => y.got)), '#d8f0df']]));
+    else body.push(head('Ödeme yöntemine göre'), stats(['Nakit', 'POS', 'IBAN'].map((m) => [(pick === m ? '✓ ' : '') + m, tl(sum(sold.filter((y) => y.way === m), (y) => y.got)), pick === m ? '#e4dbfa' : '#fff', () => this.setState({ form: pick === m ? {} : { pick: m } })])), stats([['Alış maliyeti', tl(sum(sold.filter((y) => y.own), (y) => y.cost)), '#fbe0dc'], ['Net kâr', tl(sum(sold.filter((y) => y.own), (y) => y.got - y.cost - fee(y.got, y.way))), '#e4dbfa'], ['Toplam para', tl(sum(sold, (y) => y.got)), '#d8f0df']]));
    }
   }
   if (p === 'bildirim') {
@@ -1170,6 +1170,7 @@ Object.assign(Component.prototype, {
  window.TEKNIK_OWN = (d) => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (!!d && d.by === userOf(session.email));
  window.TEKNIK_COSTFIELD = () => !session || isAdmin() || capsOf(mine()).includes('maliyet') || (mine().allow || []).includes('kasam');
  window.TEKNIK_CAP = (c) => !session || isAdmin() || capsOf(mine()).includes(c);
+ window.TEKNIK_SOLDME = (d) => !session || d.soldBy === userOf(session.email);
  window.TEKNIK_ACCFULL = () => !session || isAdmin() || (mine().allow || []).includes('openAcc');
  window.TEKNIK_CAN = (k) => {
   k = PAGE_KEY[k] || k;
@@ -1345,7 +1346,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="29a483747274";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="db4ccc393a39";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,30000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

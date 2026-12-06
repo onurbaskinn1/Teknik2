@@ -19,8 +19,9 @@ const tl = (n) => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
 const okId = (id) => /^[a-z0-9]{4,24}$/.test(id || '');
 
 export function pageFor(template, d, imgName) {
-  const title = [d.name, d.storage].filter(Boolean).join(' ') + (d.sold ? ' · Satıldı' : d.price ? ' · ' + tl(d.price) : '');
-  const desc = [d.color, d.state, d.pil ? 'Pil %' + d.pil : '', d.garanti ? 'Garanti ' + d.garanti + ' ay' : '', d.note].filter(Boolean).join(' · ') + (d.shop ? ' — ' + d.shop : '');
+  const all = d.id === 'vitrin';
+  const title = all ? d.title : [d.name, d.storage].filter(Boolean).join(' ') + (d.sold ? ' · Satıldı' : d.price ? ' · ' + tl(d.price) : '');
+  const desc = all ? d.desc : [d.color, d.state, d.pil ? 'Pil %' + d.pil : '', d.garanti ? 'Garanti ' + d.garanti + ' ay' : '', d.note].filter(Boolean).join(' · ') + (d.shop ? ' — ' + d.shop : '');
   const pageUrl = SITE + 'c/' + d.id + '.html';
   const img = imgName ? SITE + 'c/' + imgName : SITE + 'icon.png';
   const meta = [
@@ -28,14 +29,14 @@ export function pageFor(template, d, imgName) {
     ['og:image:type', imgName ? 'image/jpeg' : 'image/png'], ['og:url', pageUrl], ['og:type', 'product'], ['og:site_name', d.shop || 'Vitrin'], ['og:locale', 'tr_TR']
   ].map(([p, c]) => `<meta property="${p}" content="${esc(c)}">`).concat([
     `<meta name="description" content="${esc(desc)}">`, '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${esc(pageUrl)}">`,
-    `<script>window.CIHAZ_ID=${JSON.stringify(d.id)};window.CIHAZ_ROOT="../";</script>`
+    all ? '<script>window.VITRIN_ALL=true;window.CIHAZ_ROOT="../";</script>' : `<script>window.CIHAZ_ID=${JSON.stringify(d.id)};window.CIHAZ_ROOT="../";</script>`
   ]).join('\n');
   let html = template
     .replace(/<meta (property="og:[^"]*"|name="description")[^>]*>\n?/g, '')
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n${meta}`)
     .replace('src="config.js"', 'src="../config.js"')
     .replace(/href="icon\.png"/g, 'href="../icon.png"');
-  if (!html.includes('window.CIHAZ_ID=') || !html.includes('../config.js')) throw new Error('şablon beklenen biçimde değil');
+  if (!/window\.(CIHAZ_ID=|VITRIN_ALL=true)/.test(html) || !html.includes('../config.js')) throw new Error('şablon beklenen biçimde değil');
   return html;
 }
 
@@ -48,9 +49,10 @@ async function main() {
   if (!Array.isArray(list)) throw new Error('beklenmeyen yanıt');
   const template = fs.readFileSync(path.join(ROOT, 'cihaz.html'), 'utf8');
   fs.mkdirSync(OUT, { recursive: true });
-  const keep = new Set(['liste.json']), ids = [];
+  const keep = new Set(['liste.json', 'vitrin.json', 'vitrin.html']), ids = [], onSale = [];
+  let shop = '';
   for (const d of list) {
-    if (!d || !okId(d.id)) continue;
+    if (!d || !okId(d.id) || d.id === 'vitrin') continue;
     let imgName = null;
     const m = typeof d.photo === 'string' && d.photo.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
     if (m) {
@@ -65,9 +67,16 @@ async function main() {
     const hp = path.join(OUT, d.id + '.html');
     if (!fs.existsSync(hp) || fs.readFileSync(hp, 'utf8') !== html) fs.writeFileSync(hp, html);
     keep.add(d.id + '.html'); ids.push(d.id);
+    if (!shop && d.shop) shop = d.shop;
+    if (!d.sold) onSale.push({ id: d.id, pos: Number(d.pos) || 0, name: d.name || '', storage: d.storage || '', color: d.color || '', state: d.state || '', pil: d.pil || null, price: d.price || null, img: imgName });
   }
   for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.rmSync(path.join(OUT, f));
   fs.writeFileSync(path.join(OUT, 'liste.json'), JSON.stringify({ ids: ids.sort() }) + '\n');
+  // Müşteri sayfasındaki "Diğer cihazlarımız" ve vitrin.html için satıştaki cihazlar (uygulamadaki vitrin sırasıyla).
+  onSale.sort((a, b) => b.pos - a.pos || a.id.localeCompare(b.id));
+  const first = onSale.find((x) => x.img);
+  fs.writeFileSync(path.join(OUT, 'vitrin.html'), pageFor(template, { id: 'vitrin', title: (shop || 'Vitrin') + ' · Vitrindeki cihazlar', desc: onSale.length ? onSale.length + ' cihaz satışta: ' + onSale.slice(0, 4).map((x) => x.name).filter(Boolean).join(', ') + (onSale.length > 4 ? '…' : '') : 'Vitrindeki cihazlar', shop }, first ? first.img : null));
+  fs.writeFileSync(path.join(OUT, 'vitrin.json'), JSON.stringify({ shop, devices: onSale.map(({ pos, ...x }) => x) }) + '\n');
   console.log(ids.length + ' cihaz sayfası hazır.');
 }
 

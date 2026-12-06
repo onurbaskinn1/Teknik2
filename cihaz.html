@@ -48,6 +48,17 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
 .bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;font-size:15px;font-weight:800;text-decoration:none}
 .wa{background:#1f9d55;color:#fff}
 .call{background:#e1d8f8;color:#3b1486;flex:0 0 34%!important}
+.others{margin-top:22px}
+.others h2{margin:0 0 4px;font-size:18px;font-weight:800}
+.others .hint{margin:0 0 10px;font-size:13px;color:#55555e}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.oc{display:block;background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(30,25,60,.07)}
+.oc .ph{aspect-ratio:1/1;background:#e8e8ee;display:flex;align-items:center;justify-content:center;font-size:12px;color:#55555e}
+.oc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.oc .tx{padding:8px 10px 10px}
+.oc b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc small{display:block;margin-top:2px;font-size:12px;color:#55555e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc span{display:block;margin-top:4px;font-size:15px;font-weight:800;color:#3b1486}
 .msg{margin-top:40px;text-align:center;font-size:15px;color:#55555e;line-height:1.5}
 </style>
 </head>
@@ -58,10 +69,35 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
   const m = document.getElementById('m');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
   const tl = (n) => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
-  const fail = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
+  const fail = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); others(''); };
   const id = window.CIHAZ_ID || new URLSearchParams(location.search).get('id') || '';
   const ROOT = window.CIHAZ_ROOT || '';
   const CFG = window.TEKNIK_CONFIG || {};
+
+  // Vitrindeki diğer satıştaki cihazlar (c/vitrin.json, birkaç dakikada bir otomatik güncellenir).
+  function others(exclude, all) {
+    fetch(ROOT + 'c/vitrin.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((v) => {
+      const list = ((v && v.devices) || []).filter((x) => x && /^[a-z0-9]{4,24}$/.test(x.id) && x.id !== exclude);
+      if (!list.length) { if (all) fail2('Şu an vitrinde satışta cihaz yok.'); return; }
+      if (all && v.shop) document.title = v.shop + ' · Vitrin';
+      const sec = el('section', 'others');
+      sec.append(el('h2', '', all ? 'Vitrindeki cihazlar' : 'Diğer cihazlarımız'));
+      sec.append(el('p', 'hint', all ? list.length + ' cihaz satışta. Detay için dokunun.' : 'Bu cihaz size uygun değilse vitrindeki diğer seçeneklere göz atın.'));
+      const g = el('div', 'ogrid');
+      list.forEach((x) => {
+        const a = el('a', 'oc'); a.href = ROOT + 'c/' + x.id + '.html';
+        const ph = el('div', 'ph');
+        if (x.img && /^[a-z0-9]{4,24}-[a-f0-9]{10}\.(jpg|png|webp)$/.test(x.img)) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = ROOT + 'c/' + x.img; ph.append(im); } else ph.textContent = 'Fotoğraf yok';
+        const tx = el('div', 'tx');
+        tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
+        if (x.price) tx.append(el('span', '', tl(x.price)));
+        a.append(ph, tx); g.append(a);
+      });
+      sec.append(g); if (all) m.textContent = ''; m.append(sec);
+    }).catch(() => { if (all) fail2('Vitrin yüklenemedi. Sayfayı yenileyin.'); });
+  }
+  const fail2 = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
+  if (!id && (window.VITRIN_ALL || new URLSearchParams(location.search).has('vitrin'))) { fail2('Vitrin yükleniyor...'); return others('', true); }
   if (!/^[a-z0-9]{4,24}$/.test(id)) return fail('Bu bağlantı geçersiz. Lütfen satıcıdan yeni bağlantı isteyin.');
   if (!CFG.url || !CFG.key) return fail('Sayfa ayarları eksik.');
 
@@ -127,6 +163,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
       const wa = el('a', 'wa', 'WhatsApp’tan yaz'); wa.href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
       row.append(call, wa); bar.append(row); document.body.append(bar);
     }
+    others(id);
   }
 })();
 </script>

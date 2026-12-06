@@ -44,3 +44,4 @@ Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
 - Kurulumda paylasim.sql dosyasını SQL Editor'de bir kez çalıştır (veritabani.sql içinde de var). cihaz.html dosyasını diğer dosyalarla birlikte yükle.
 - WhatsApp önizlemesindeki fotoğraf, ad ve fiyat için GitHub'daki "Vitrin önizlemeleri" otomatik işi her 5 dakikada bir c/ klasörüne her cihaz için bir sayfa üretir (scripts/vitrin-onizleme.mjs). Yeni eklenen cihazın fotoğraflı önizlemesi 5-10 dakika içinde hazır olur; uygulama hazır olmayanı paylaşırken uyarır. c/ klasörünü elle düzenleme.
 - Paylaşılan link önizleme sayfası henüz yoksa 404.html müşteriyi cihazın canlı sayfasına yönlendirir.
+- Müşteri sayfasının altında "Diğer cihazlarımız" bölümü vitrinde satıştaki diğer cihazları gösterir (c/vitrin.json). Cihazlarım ekranındaki "Tüm vitrini WhatsApp ile gönder" düğmesi bütün vitrini tek linkle (c/vitrin.html) gönderir.

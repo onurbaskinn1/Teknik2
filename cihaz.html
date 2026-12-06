@@ -20,6 +20,8 @@ main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px)
 .shop img{width:40px;height:40px;border-radius:12px}
 .shop b{font-size:17px;font-weight:800}
 .shop small{display:block;font-size:12px;color:#55555e}
+.shop .home{margin-left:auto;flex:none;width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(30,25,60,.1);color:#3b1486;text-decoration:none}
+.shop .home:active{transform:scale(.94)}
 .gal{position:relative;border-radius:20px;overflow:hidden;background:#e8e8ee;aspect-ratio:1/1;box-shadow:0 6px 18px rgba(30,25,60,.08)}
 .track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .track::-webkit-scrollbar{display:none}
@@ -84,6 +86,19 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     body: JSON.stringify(b || {})
   }).then((r) => r.ok ? r.json() : Promise.reject(r.status));
 
+  // Üst başlık: dükkan adı; cihaz sayfalarında sağda vitrin ana sayfasına dönen ev simgesi.
+  function header(name, sub, home) {
+    const sh = el('div', 'shop'); const ic = el('img'); ic.src = ROOT + 'icon.png'; ic.alt = '';
+    const st = el('div'); st.append(el('b', '', name || 'Vitrin'), el('small', '', sub));
+    sh.append(ic, st);
+    if (home) {
+      const a = el('a', 'home'); a.href = ROOT + 'cihaz.html?vitrin=1'; a.setAttribute('aria-label', 'Vitrin ana sayfası'); a.title = 'Vitrin ana sayfası';
+      a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
+      sh.append(a);
+    }
+    return sh;
+  }
+
   // Vitrindeki diğer satıştaki cihazlar: her açılışta veritabanından canlı okunur.
   function others(exclude, all) {
     rpc('vitrin_satista').then((v) => {
@@ -103,7 +118,9 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
         if (x.price) tx.append(el('span', '', tl(x.price)));
         a.append(ph, tx); g.append(a);
       });
-      sec.append(g); if (all) m.textContent = ''; m.append(sec);
+      sec.append(g); if (all) m.textContent = '';
+      if (!m.querySelector('.shop')) m.prepend(header(v.shop, all ? 'Vitrindeki cihazlar' : 'Vitrin', !all));
+      m.append(sec);
     }).catch(() => { if (all) fail2('Vitrin yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'); });
   }
   const fail2 = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
@@ -124,9 +141,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     m.textContent = '';
 
     // shop header
-    const sh = el('div', 'shop'); const ic = el('img'); ic.src = ROOT + 'icon.png'; ic.alt = '';
-    const st = el('div'); st.append(el('b', '', shop.name || 'Vitrin'), el('small', '', 'Vitrindeki cihaz'));
-    sh.append(ic, st); m.append(sh);
+    m.append(header(shop.name, 'Vitrindeki cihaz', true));
 
     // photos
     const photos = (d.photos || []).filter((p) => typeof p === 'string' && p.startsWith('data:image/'));

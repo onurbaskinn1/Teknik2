@@ -58,6 +58,15 @@ export function build(havuz) {
   return files;
 }
 
+// Kısa vitrin linki: <site>/vitrin
+export function shortPage(havuz) {
+  const shop = String(havuz.shop || '').trim() || 'Vitrin';
+  return page({
+    title: shop + ' · Vitrindeki cihazlar', desc: 'Satıştaki bütün cihazlarımızı görmek için dokunun.',
+    image: FOTO + '?ilk=1', url: SITE + 'vitrin/', target: SITE + 'cihaz.html?vitrin=1', site: shop
+  });
+}
+
 async function main() {
   const r = await fetch(URL_ + '/rest/v1/rpc/vitrin_havuz', {
     method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}'
@@ -72,6 +81,9 @@ async function main() {
     const p = path.join(OUT, rel);
     if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== html) { fs.writeFileSync(p, html); changed++; }
   }
+  const sp = path.join(ROOT, 'vitrin', 'index.html'), short = shortPage(havuz);
+  fs.mkdirSync(path.dirname(sp), { recursive: true });
+  if (!fs.existsSync(sp) || fs.readFileSync(sp, 'utf8') !== short) { fs.writeFileSync(sp, short); changed++; }
   // Eski biçimdeki dosyalar (c/<cihaz>.html, fotoğraflar, json) artık kullanılmıyor; eski linkler 404.html ile canlı sayfaya gider.
   for (const f of fs.readdirSync(OUT)) if (f !== 'k' && !files.has(f)) fs.rmSync(path.join(OUT, f), { recursive: true });
   console.log(files.size + ' sayfa hazır, ' + changed + ' değişti (en büyük numara ' + havuz.max + ').');

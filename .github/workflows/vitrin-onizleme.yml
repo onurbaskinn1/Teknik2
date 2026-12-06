@@ -31,7 +31,7 @@ jobs:
         run: node scripts/vitrin-onizleme.mjs
       - name: Değişiklik varsa yayınla
         run: |
-          git add -A c
+          git add -A c vitrin
           if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
           git config user.name "vitrin-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

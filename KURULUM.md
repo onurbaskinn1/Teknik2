@@ -43,4 +43,5 @@ Fotoğraflar yedeğe dahil değildir; cihaz fotoğraflarını yeniden ekle.
 - Her cihaz veritabanına ilk geldiğinde kalıcı bir link numarası alır (vitrin_kod tablosu). Link c/k/<numara>.html biçimindedir; bu sayfalar önceden hazırdır ve WhatsApp önizlemesindeki fotoğrafı Supabase'deki vitrin-foto fonksiyonundan canlı alır.
 - Kurulum: paylasim.sql ve paylasim-anlik.sql dosyalarını SQL Editor'de sırayla bir kez çalıştır; supabase/functions/vitrin-foto fonksiyonunu "JWT doğrulaması kapalı" olarak yükle.
 - GitHub'daki "Vitrin önizlemeleri" işi saatte bir c/k/ havuzunu gerekirse büyütür (scripts/vitrin-onizleme.mjs). c/ klasörünü elle düzenleme.
+- Kısa vitrin linki: https://onurbaskinn1.github.io/Teknik2/vitrin (Instagram, Google İşletme için). vitrin/index.html otomatik üretilir.
 - "Ara" ve "WhatsApp'tan yaz" düğmeleri Profil'deki işletme telefonunu kullanır.

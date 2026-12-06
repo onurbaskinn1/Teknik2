@@ -1049,7 +1049,7 @@ Object.assign(Component.prototype, {
   const card = (u, off) => {
    const t = team[u] || {}, shown = t.name || u, open = app.state.cust === u, role = (ROLES[t.role] || ['Atanmamış'])[0], allow = t.role === 'yonetici' ? null : (t.allow || []);
    const tags = off ? [pill('Pasif · giriş kapalı', '#ececf1', '#55555e')] : allow === null ? [pill('Tüm yetki', '#d8f0df', '#0f5128')] : allow.length ? AREAS.filter((a) => allow.includes(a[0])).map((a) => pill(a[1], '#e4dbfa', '#3b1486')) : [pill('Ek bölüm yok', '#fbe9c7', '#7a4b00')];
-   const head = h('button', { key: u, onClick: () => app.setState({ cust: open ? null : u, form: {}, ask: null, err: '' }), 'aria-expanded': open, style: { border: 0, borderRadius: 14, background: '#fff', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left', font: '400 14px -apple-system,sans-serif', color: '#0d0d12', opacity: off ? 0.7 : 1, flex: 'none' } },
+   const head = h('button', { key: u, onClick: () => app.setState({ cust: open ? null : u, form: {}, ask: null, err: '' }), 'aria-expanded': open, style: { border: 0, borderRadius: 14, background: '#fff', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left', font: '400 14px -apple-system,sans-serif', color: '#0d0d12', opacity: off ? 0.7 : 1, flex: '0 0 100%', width: '100%', boxSizing: 'border-box', scrollSnapAlign: 'start' } },
     h('span', { style: { flex: 'none', width: 40, height: 40, borderRadius: 20, background: off ? '#ececf1' : '#e1d8f8', color: '#3b1486', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 16 } }, shown.slice(0, 1).toLocaleUpperCase('tr')),
     h('span', { style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 } },
      h('span', { style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { fontSize: 14, fontWeight: 800, overflowWrap: 'anywhere' } }, shown), h('span', { style: { width: 8, height: 8, borderRadius: 4, background: off ? '#a0a0aa' : '#1a9a4a', flex: 'none' } })),
@@ -1057,7 +1057,11 @@ Object.assign(Component.prototype, {
      h('span', { style: { display: 'flex', flexWrap: 'wrap', gap: 4 } }, tags),
      h('span', { style: { fontSize: 11, color: '#55555e' } }, 'Son giriş: ' + when(t.last))),
     h('span', { style: { fontSize: 14, color: '#5b21b6' } }, open ? '▾' : '›'));
-   out.push(head);
+   const power = h('svg', { 'aria-hidden': true, width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M12 3v8M6.4 6.6a8 8 0 1 0 11.2 0' }));
+   // swipe left on the card to show the one-tap active / passive button
+   out.push(h('div', { key: u + 'sw', style: { display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', borderRadius: 14, flex: 'none' } }, head,
+    h('button', { 'aria-label': u + (off ? ' aktif yap' : ' pasif yap'), onClick: () => app.setActive(u, off), style: { flex: '0 0 84px', scrollSnapAlign: 'end', border: 0, background: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 } },
+     h('span', { style: { width: 62, height: 62, borderRadius: 31, background: off ? '#1a9a4a' : '#6b5ce7', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, color: '#fff', font: '700 10px -apple-system,sans-serif' } }, power, off ? 'Aktif' : 'Pasif'))));
    if (!open) return;
    const chip = (on, label, go, key) => h('button', { key, onClick: go, 'aria-pressed': on, style: { border: on ? '2px solid #5b21b6' : '2px solid #d4d4dc', borderRadius: 12, minHeight: 40, padding: '0 12px', background: on ? '#e1d8f8' : '#fff', color: on ? '#3b1486' : '#33333b', font: '700 13px -apple-system,sans-serif' } }, (on ? '✓ ' : '') + label);
    const al = t.allow || [];

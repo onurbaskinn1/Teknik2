@@ -55,6 +55,7 @@ begin
     where k.key like 'photo-' || p_id || '%';
   return jsonb_build_object(
     'name', d->>'name', 'brand', d->>'brand', 'state', d->>'state', 'storage', d->>'storage',
+    'ram', nullif(d->>'ram', ''),
     'color', d->>'color', 'note', d->>'note', 'pil', d->'pil', 'garanti', d->'garanti',
     'musteriNot', nullif(left(d->>'musteriNot', 1000), ''),
     'sold', (d->>'soldAt') is not null,

@@ -143,7 +143,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
         const ph = el('div', 'ph');
         if (x.foto) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = FOTO + '?id=' + x.id + '&v=' + encodeURIComponent(x.foto); ph.append(im); } else ph.textContent = 'Fotoğraf yok';
         const tx = el('div', 'tx');
-        tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
+        tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.ram ? x.ram + ' RAM' : '', x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
         if (x.price) tx.append(el('span', '', tl(x.price)));
         a.append(ph, tx);
         const w = el('div', 'ocw'); w.append(a, shareBtn(x, v.shop)); g.append(w);
@@ -199,7 +199,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     if (sub) c.append(el('div', 'sub', sub));
     if (d.sold) c.append(el('div', 'soldnote', 'Bu cihaz satıldı. Benzer cihazlar için bize yazın.'));
     else if (d.price) c.append(el('div', 'price', tl(d.price)));
-    const specs = [['Hafıza', d.storage], ['Renk', d.color], ['Durum', d.state], ['Pil sağlığı', d.pil ? '%' + d.pil : ''], ['Garanti', d.garanti ? d.garanti + ' ay' : d.garanti === 0 ? 'Yok' : '']].filter((s) => s[1]);
+    const specs = [['Hafıza', d.storage], ['RAM', d.ram], ['Renk', d.color], ['Durum', d.state], ['Pil sağlığı', d.pil ? '%' + d.pil : ''], ['Garanti', d.garanti ? d.garanti + ' ay' : d.garanti === 0 ? 'Yok' : '']].filter((s) => s[1]);
     if (specs.length) { const g = el('div', 'specs'); specs.forEach(([k, v]) => { const s = el('div', 'spec'); s.append(el('span', '', k), el('b', '', v)); g.append(s); }); c.append(g); }
     m.append(c);
 

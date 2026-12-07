@@ -44,6 +44,7 @@ language sql stable security definer set search_path = public as $$
     'shop', coalesce((select data->'v'->>'name' from docs where id = 'x:profile' and not deleted), ''),
     'devices', coalesce(jsonb_agg(jsonb_build_object(
       'id', substr(d.id, 11), 'kod', k.kod, 'name', d.data->'v'->>'name', 'storage', d.data->'v'->>'storage',
+      'ram', nullif(d.data->'v'->>'ram', ''),
       'color', d.data->'v'->>'color', 'state', d.data->'v'->>'state', 'pil', d.data->'v'->'pil', 'price', d.data->'v'->'price',
       'foto', (select key from jsonb_array_elements_text(coalesce(d.data->'v'->'photos', jsonb_build_array('photo-' || substr(d.id, 11)))) with ordinality p(key, n)
                join docs x on x.id = 'x:' || p.key and not x.deleted and x.data->>'v' like 'data:image/%'

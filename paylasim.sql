@@ -16,6 +16,7 @@ begin
     'name', d->>'name', 'brand', d->>'brand', 'state', d->>'state', 'storage', d->>'storage',
     'ram', nullif(d->>'ram', ''),
     'color', d->>'color', 'note', d->>'note', 'pil', d->'pil', 'garanti', d->'garanti',
+    'pasaport', coalesce((d->>'pasaport')::boolean, false),
     'musteriNot', nullif(left(d->>'musteriNot', 1000), ''),
     'sold', (d->>'soldAt') is not null,
     'price', case when (d->>'soldAt') is not null then null else d->'price' end,

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TeknolifePlus">
 <title>TeknolifePlus</title>
-<meta name="tk-build" content="92360bac7331">
+<meta name="tk-build" content="6d56e1bb8575">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -598,7 +598,7 @@ Object.assign(Component.prototype, {
     h('div', { style: { fontSize: 10, color: '#55555e' } }, d.note || 'Kondisyon yok'),
     h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_OWN(d) && !d.soldAt ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
     (d.soldAt ? window.TEKNIK_SOLDINFO(this, d) : null),
-    
+    window.TEKNIK_PRIVNOTE(this, d, x),
     
     d.soldAt ? window.TEKNIK_ACTS(this, d) : (f.editId === d.id ? h('div', { key: 'edit', style: { display: 'flex', flexDirection: 'column', gap: 6 } }, ...window.TEKNIK_BRAND(this, f), this.field('name', 'Model', false), ...window.TEKNIK_DEVFIELDS(this, f, checks), h('div', { style: { display: 'flex', gap: 6 } }, h('button', { onClick: () => this.setState({ form: {}, err: '' }), style: { ...BTN, flex: 1, minHeight: 34, background: '#ececf1', color: '#0d0d12', fontSize: 12 } }, 'Vazgeç'), h('button', { onClick: () => { if (!(f.name || '').trim() || !Number(f.price)) return fail('Model ve satış fiyatı girin.'); const ge = window.TEKNIK_DEVCHECK(f); if (ge) return fail(ge); this.put({ devices: x.devices.map((y) => y.id === d.id ? { ...y, ...window.TEKNIK_DEVEXTRA(f), name: f.name.trim(), state: f.state || y.state, storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: window.TEKNIK_COSTFIELD() ? Number(f.cost || 0) : y.cost, price: Number(f.price) } : y) }); this.setState({ form: {}, err: '' }); }, style: { ...BTN, flex: 1, minHeight: 34, background: '#5b21b6', color: '#fff', fontSize: 12 } }, 'Kaydet'))) : window.TEKNIK_ACTS(this, d)),
     true ? null : this.confirmBtn(d.id, 'Sil', () => this.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }))); };
@@ -1036,6 +1036,19 @@ Object.assign(Component.prototype, {
   const link = new URL('vitrin/', siteBase()).href;
   sendWA((shop ? shop + ' vitrinindeki cihazlar' : 'Vitrindeki cihazlarımız') + (count ? ' (' + count + ' cihaz)' : '') + '\n' + link, link);
  };
+ // Özel not: yalnızca dükkan çalışanları görür. Müşteri sayfaları bu alanı hiç okumaz (vitrin_* fonksiyonları yalnızca seçili alanları döndürür).
+ window.TEKNIK_PRIVNOTE = (app, d, x) => {
+  const h = React.createElement, timers = window.__privNoteT || (window.__privNoteT = {});
+  const save = (val) => { const v = String(val || '').slice(0, 2000); const devs = app.x().devices || []; const cur = devs.find((y) => y.id === d.id); if (!cur || (cur.ozelNot || '') === v) return; app.put({ devices: devs.map((y) => y.id === d.id ? { ...y, ozelNot: v } : y) }); };
+  return h('div', { key: 'privnote', style: { background: '#fff8e1', border: '1px solid #f0dc9a', borderRadius: 12, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 4 } },
+   h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, color: '#6b4e00' } },
+    h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('rect', { x: 5, y: 11, width: 14, height: 10, rx: 2 }), h('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' })),
+    'Özel not', h('span', { style: { fontWeight: 600, color: '#8a6d1f' } }, '· müşteri görmez')),
+   h('textarea', { key: 'pn' + d.id, defaultValue: d.ozelNot || '', rows: 3, maxLength: 2000, placeholder: 'Örn. kimden alındı, ekran değişti, pazarlık payı...', 'aria-label': 'Özel not (müşteri görmez)',
+    onChange: (e) => { const v = e.target.value; clearTimeout(timers[d.id]); timers[d.id] = setTimeout(() => save(v), 900); },
+    onBlur: (e) => { clearTimeout(timers[d.id]); save(e.target.value); },
+    style: { width: '100%', boxSizing: 'border-box', resize: 'vertical', minHeight: 60, border: '1px solid #ecd98f', borderRadius: 9, padding: '7px 9px', background: '#fffdf5', fontSize: 13, lineHeight: 1.4, fontFamily: 'inherit', color: '#0d0d12' } }));
+ };
  window.TEKNIK_CHATICON = (size) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5A8.4 8.4 0 1 1 20.5 11.6z' }), React.createElement('path', { d: 'M8.5 11.5h7M8.5 8.5h5' }));
  window.TEKNIK_SHAREICON = (size, color) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13' }));
  window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0 });
@@ -1413,7 +1426,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="92360bac7331";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="6d56e1bb8575";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TeknolifePlus">
 <title>TeknolifePlus</title>
-<meta name="tk-build" content="2e02289253bd">
+<meta name="tk-build" content="7cd7b795a399">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -574,7 +574,8 @@ Object.assign(Component.prototype, {
    const extraModels = Array.isArray(x.stockModels) ? x.stockModels : [];
    const order = (a, b) => { const na = parseInt(a, 10), nb = parseInt(b, 10); if (a === 'Diğer') return 1; if (b === 'Diğer') return -1; if (!isNaN(na) && !isNaN(nb)) return na - nb || a.localeCompare(b, 'tr'); if (!isNaN(na)) return -1; if (!isNaN(nb)) return 1; return a.localeCompare(b, 'tr'); };
    const groups = {}; x.stock.forEach((it) => { const m = modelOf(it); (groups[m] = groups[m] || []).push(it); });
-   const models = [...new Set([...extraModels, ...Object.keys(groups)])].sort(order);
+   const saved = Array.isArray(x.stockOrder) ? x.stockOrder : [];
+   const models = [...new Set([...extraModels, ...Object.keys(groups)])].sort((a, b) => { const ia = saved.indexOf(a), ib = saved.indexOf(b); if (ia >= 0 && ib >= 0) return ia - ib; if (ia >= 0) return -1; if (ib >= 0) return 1; return order(a, b); });
    const open = this.state.stokModel && models.includes(this.state.stokModel) ? this.state.stokModel : null;
    const sed = this.state.stokEdit || null;
    const setSed = (o) => this.setState((st) => ({ stokEdit: { ...(st.stokEdit || {}), ...o }, err: '' }));
@@ -635,7 +636,7 @@ Object.assign(Component.prototype, {
    } else {
     if (!x.stock.length && !extraModels.length) body.push(empty('Stok boş. + düğmesine dokunup parça ekle.'));
     const tile = (m) => { const list = groups[m] || [], low = list.filter((it) => it.qty <= 1).length;
-     return h('button', { key: m, type: 'button', onClick: () => this.setState({ stokModel: m, stokEdit: null, ask: null, form: {} }), style: { position: 'relative', border: 0, borderRadius: 16, background: '#fff', boxShadow: '0 4px 12px rgba(30,25,60,.07)', padding: '12px 8px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, fontFamily: 'inherit', color: '#0d0d12', minWidth: 0 } },
+     return h('button', { key: m, type: 'button', 'data-smodel': m, onClick: () => this.setState({ stokModel: m, stokEdit: null, ask: null, form: {} }), style: { WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none', position: 'relative', border: 0, borderRadius: 16, background: '#fff', boxShadow: '0 4px 12px rgba(30,25,60,.07)', padding: '12px 8px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, fontFamily: 'inherit', color: '#0d0d12', minWidth: 0 } },
       h('span', { style: { fontSize: 22, fontWeight: 800, lineHeight: 1.1, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, m),
       h('span', { style: { fontSize: 11, color: '#55555e', fontWeight: 600 } }, list.length ? list.length + ' parça · ' + sum(list, (it) => it.qty) + ' adet' : 'Boş'),
       low ? h('span', { 'aria-label': low + ' parça azaldı', style: { position: 'absolute', top: 7, right: 7, minWidth: 18, height: 18, borderRadius: 9, background: '#fdeec2', color: '#6b4a00', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxSizing: 'border-box' } }, low) : null); };
@@ -1586,13 +1587,33 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="2e02289253bd";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="7cd7b795a399";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
 document.addEventListener("focusin",(e)=>{if(on(e)){clearTimeout(tm);document.body.classList.add("kb")}});
 document.addEventListener("focusout",()=>{clearTimeout(tm);tm=setTimeout(()=>{const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(a.type||"")))document.body.classList.remove("kb")},120)});
-})()</script><script>document.addEventListener('pointerdown',function(e){var a=window.TEKNIK_APP;if(a&&a.state&&a.state.delAsk&&!(e.target.closest&&e.target.closest('[data-delbtn]')))a.setState({delAsk:null,delSure:false})},true)</script><script>(function(){var t=null,timer=null,on=false,moved=false,start=null,slots=[],keys=[],now=[],busy=false,grp='';
+})()</script><script>document.addEventListener('pointerdown',function(e){var a=window.TEKNIK_APP;if(a&&a.state&&a.state.delAsk&&!(e.target.closest&&e.target.closest('[data-delbtn]')))a.setState({delAsk:null,delSure:false})},true)</script><script>(function(){var t=null,timer=null,on=false,moved=false,start=null,slots=[],keys=[],now=[],busy=false;
+var app=function(){return window.TEKNIK_APP};
+var all=function(){return [].slice.call(document.querySelectorAll('[data-smodel]'))};
+var key=function(el){return el.getAttribute('data-smodel')};
+var clear=function(){all().forEach(function(el){el.style.transition='none';el.style.transform='';el.style.zIndex='';el.style.boxShadow='';el.style.opacity=''});t=null;on=false;busy=false;moved=false};
+var abort=function(){clearTimeout(timer);if(on)clear();t=null};
+window.addEventListener('touchstart',function(e){if(busy)return;abort();var el=e.target.closest&&e.target.closest('[data-smodel]');if(!el||e.touches.length!==1)return;t=el;start={x:e.touches[0].clientX,y:e.touches[0].clientY};
+timer=setTimeout(function(){on=true;moved=false;var shown=all().filter(function(x){return x.offsetWidth}).map(function(x){return{el:x,r:x.getBoundingClientRect()}}).sort(function(a,b){return a.r.top-b.r.top||a.r.left-b.r.left});slots=shown.map(function(x){return x.r});keys=shown.map(function(x){return key(x.el)});now=keys.slice();
+shown.forEach(function(x){x.el.style.transition=x.el===t?'box-shadow .15s':'transform .22s ease'});Object.assign(t.style,{zIndex:'5',opacity:'0.92',transform:'scale(1.06)',boxShadow:'0 14px 30px rgba(30,25,60,.3)'});if(navigator.vibrate)navigator.vibrate(15)},450)},{passive:true});
+window.addEventListener('touchmove',function(e){if(!t||busy)return;var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-start.x,dy=y-start.y;if(!on){if(Math.abs(dx)>10||Math.abs(dy)>10)abort();return}
+e.preventDefault();if(Math.abs(dx)>10||Math.abs(dy)>10)moved=true;t.style.transform='translate('+dx+'px,'+dy+'px) scale(1.06)';
+var to=slots.findIndex(function(r){return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});if(to<0||now[to]===key(t))return;now.splice(now.indexOf(key(t)),1);now.splice(to,0,key(t));
+all().forEach(function(el){var from=keys.indexOf(key(el)),dest=now.indexOf(key(el));if(el===t||from<0)return;el.style.transform=from===dest?'':'translate('+(slots[dest].left-slots[from].left)+'px,'+(slots[dest].top-slots[from].top)+'px)'})},{passive:false});
+var end=function(e){if(busy)return;clearTimeout(timer);if(!on){t=null;return}if(e.cancelable)e.preventDefault();
+var from=keys.indexOf(key(t)),dest=now.indexOf(key(t));
+if(e.type!=='touchend'||from===dest){clear();return}
+busy=true;Object.assign(t.style,{transition:'transform .18s ease',transform:'translate('+(slots[dest].left-slots[from].left)+'px,'+(slots[dest].top-slots[from].top)+'px)'});var next=now.slice();
+setTimeout(function(){var a=app();if(a)a.put({stockOrder:next});clear()},190)};
+window.addEventListener('touchend',end,{passive:false});window.addEventListener('touchcancel',end,{passive:false});
+window.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('[data-smodel]'))e.preventDefault()})})()</script>
+<script>(function(){var t=null,timer=null,on=false,moved=false,start=null,slots=[],keys=[],now=[],busy=false,grp='';
 var app=function(){return window.TEKNIK_APP};
 var all=function(){return [].slice.call(document.querySelectorAll('[data-dev][data-grp="'+grp+'"]'))};
 var key=function(el){return el.getAttribute('data-dev')};

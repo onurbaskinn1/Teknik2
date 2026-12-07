@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TeknolifePlus">
 <title>TeknolifePlus</title>
-<meta name="tk-build" content="6d56e1bb8575">
+<meta name="tk-build" content="d68390688bf3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -612,9 +612,10 @@ Object.assign(Component.prototype, {
    const chosen = x.devices.find((d) => d.id === this.state.cust);
    if (chosen) body.push(btn('‹ Tüm cihazlar', () => this.setState({ slide: {}, cust: null, ask: null })), card(chosen));
    else {
-   body.push(stats([['Satışta', on.length, this.state.soldView ? '#fff' : '#e4dbfa', () => this.setState({ soldView: false, cust: null })], ['Vitrin değeri', tl(sum(on, (d) => d.price))], ['Satılan', sold.length, this.state.soldView ? '#e4dbfa' : '#fff', () => this.setState({ soldView: true, cust: null })]]), h('button', { key: 'fab', className: 'tk-fab', 'aria-label': f.adding ? 'Ekleme formunu kapat' : 'Ekle', onClick: (e) => { const el = e.currentTarget; if (f.adding) { this.setState({ form: {}, err: '' }); return; } this.setState((st) => ({ fabMenu: !st.fabMenu })); return; let p = el.parentElement; while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (p) p.scrollTo({ top: 0, behavior: 'smooth' }); }, style: { position: 'fixed', right: 22, bottom: 'calc(max(10px, calc(env(safe-area-inset-bottom) - 12px)) + 82px)', zIndex: 14, width: 58, height: 58, borderRadius: 29, border: 0, background: '#5b21b6', boxShadow: '0 8px 22px rgba(60,30,140,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 } }, h('svg', { 'aria-hidden': true, width: 28, height: 28, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', style: { transition: 'transform .2s', transform: (f.adding || this.state.fabMenu) ? 'rotate(45deg)' : 'none' } }, h('path', { d: 'M12 5v14M5 12h14' }))), window.TEKNIK_FABMENU(this));
+   body.push(stats([['Satışta', on.length, this.state.soldView ? '#fff' : '#e4dbfa', () => this.setState({ soldView: false, valView: false, cust: null })], ['Vitrin değeri', tl(sum(on, (d) => d.price)), this.state.valView ? '#e4dbfa' : '#fff', () => this.setState((st) => ({ valView: !st.valView, cust: null }))], ['Satılan', sold.length, this.state.soldView ? '#e4dbfa' : '#fff', () => this.setState({ soldView: true, valView: false, cust: null })]]), h('button', { key: 'fab', className: 'tk-fab', 'aria-label': f.adding ? 'Ekleme formunu kapat' : 'Ekle', onClick: (e) => { const el = e.currentTarget; if (f.adding) { this.setState({ form: {}, err: '' }); return; } this.setState((st) => ({ fabMenu: !st.fabMenu })); return; let p = el.parentElement; while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (p) p.scrollTo({ top: 0, behavior: 'smooth' }); }, style: { position: 'fixed', right: 22, bottom: 'calc(max(10px, calc(env(safe-area-inset-bottom) - 12px)) + 82px)', zIndex: 14, width: 58, height: 58, borderRadius: 29, border: 0, background: '#5b21b6', boxShadow: '0 8px 22px rgba(60,30,140,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 } }, h('svg', { 'aria-hidden': true, width: 28, height: 28, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', style: { transition: 'transform .2s', transform: (f.adding || this.state.fabMenu) ? 'rotate(45deg)' : 'none' } }, h('path', { d: 'M12 5v14M5 12h14' }))), window.TEKNIK_FABMENU(this));
    if (f.adding) body.push((f.photos || []).length ? h('div', { key: 'prev', style: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6, flex: 'none' } }, f.photos.map((url, n) => h('button', { key: n, 'aria-label': 'Seçilen fotoğraf ' + (n + 1) + ' kaldır', onClick: () => this.setState((st) => ({ form: { ...st.form, photos: st.form.photos.filter((_, m) => m !== n) } })), style: { position: 'relative', border: 0, padding: 0, aspectRatio: '1 / 1', borderRadius: 10, overflow: 'hidden', background: '#e8e8ee' } }, h('img', { src: url, alt: '', style: { width: '100%', height: '100%', objectFit: 'cover' } }), h('span', { style: { position: 'absolute', right: 3, top: 3, background: '#fff', borderRadius: 8, padding: '0 6px', fontSize: 12, fontWeight: 800 } }, '×')))) : null, picker('Fotoğraf ekle (' + (f.photos || []).length + '/8)', (urls) => this.setState((st) => ({ form: { ...st.form, photos: (st.form.photos || []).concat(urls).slice(0, 8) }, err: '' }))), ...window.TEKNIK_BRAND(this, f), this.field('name', 'Model', false, 'Örn. iPhone 14 Pro Max'), ...window.TEKNIK_DEVFIELDS(this, f, checks), btn(f.adding === 'alis' ? 'Alışı kaydet' : 'Vitrine ekle', () => { if (!(f.name || '').trim() || !f.price) return fail('Model ve satış fiyatı girin.'); const ge = window.TEKNIK_DEVCHECK(f); if (ge) return fail(ge); if (f.adding === 'alis' && !Number(f.cost)) return fail('Ödediğiniz alış fiyatını girin.'); const id = uid(); const keys = (f.photos || []).map(() => 'photo-' + id + '-' + uid()); this.put({ devices: [{ id, by: window.TEKNIK_ME(), photos: keys, ...window.TEKNIK_DEVEXTRA(f), name: f.name.trim(), state: f.state || 'İkinci el', storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: Number(f.cost || 0), price: Number(f.price) }, ...x.devices], ...(f.adding === 'alis' ? { moves: [{ id: uid(), at: Date.now(), title: 'Cihaz alışı · ' + f.name.trim() + (f.seller ? ' · ' + f.seller.trim() : ''), amount: -Number(f.cost), method: 'Nakit', kind: 'alis' }, ...x.moves] } : {}), ...Object.fromEntries(keys.map((k, n) => [k, f.photos[n]])) }); this.setState({ form: {} }); }, 'green'));
-   body.push(this.state.soldView || !on.length ? head(this.state.soldView ? 'Satılan cihazlar' : 'Satıştaki cihazlar') : h('div', { key: 'hshare', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 4 } }, h('div', { style: { fontSize: 13, fontWeight: 800 } }, 'Satıştaki cihazlar'), h('button', { 'aria-label': 'Tüm vitrini WhatsApp ile gönder', title: 'Tüm vitrini WhatsApp ile gönder', onClick: () => window.TEKNIK_SHAREALL((x.profile || {}).name, on.length), style: { width: 40, height: 40, minHeight: 40, padding: 0, border: 0, borderRadius: 20, background: '#1f9d55', boxShadow: '0 3px 10px rgba(31,157,85,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' } }, window.TEKNIK_CHATICON(20))), ...(this.state.soldView ? (sold.length ? window.TEKNIK_BYBRAND(sold.slice().sort((a, b) => b.soldAt - a.soldAt), (d) => row(d.id, d.name, [day(d.soldAt), gb(d.storage), d.color].filter(Boolean).join(' · '), tl(d.soldFor || d.price), () => this.setState({ slide: {}, cust: d.id, form: {}, ask: null, err: '' }))) : [empty('Satılan cihaz yok.')]) : [on.length ? grid('on', on) : empty('Vitrinde cihaz yok.')]));
+   if (this.state.valView && !this.state.soldView) body.push(...window.TEKNIK_VALUATION(this, on, sold));
+    body.push(this.state.soldView || !on.length ? head(this.state.soldView ? 'Satılan cihazlar' : 'Satıştaki cihazlar') : h('div', { key: 'hshare', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 4 } }, h('div', { style: { fontSize: 13, fontWeight: 800 } }, 'Satıştaki cihazlar'), h('button', { 'aria-label': 'Tüm vitrini WhatsApp ile gönder', title: 'Tüm vitrini WhatsApp ile gönder', onClick: () => window.TEKNIK_SHAREALL((x.profile || {}).name, on.length), style: { width: 40, height: 40, minHeight: 40, padding: 0, border: 0, borderRadius: 20, background: '#1f9d55', boxShadow: '0 3px 10px rgba(31,157,85,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' } }, window.TEKNIK_CHATICON(20))), ...(this.state.soldView ? (sold.length ? window.TEKNIK_BYBRAND(sold.slice().sort((a, b) => b.soldAt - a.soldAt), (d) => row(d.id, d.name, [day(d.soldAt), gb(d.storage), d.color].filter(Boolean).join(' · '), tl(d.soldFor || d.price), () => this.setState({ slide: {}, cust: d.id, form: {}, ask: null, err: '' }))) : [empty('Satılan cihaz yok.')]) : [on.length ? grid('on', on) : empty('Vitrinde cihaz yok.')]));
    
    }
   }
@@ -1049,6 +1050,71 @@ Object.assign(Component.prototype, {
     onBlur: (e) => { clearTimeout(timers[d.id]); save(e.target.value); },
     style: { width: '100%', boxSizing: 'border-box', resize: 'vertical', minHeight: 60, border: '1px solid #ecd98f', borderRadius: 9, padding: '7px 9px', background: '#fffdf5', fontSize: 13, lineHeight: 1.4, fontFamily: 'inherit', color: '#0d0d12' } }));
  };
+ // Vitrin değerlendirmesi: alış ve satış fiyatına göre kâr, marj, geçmiş satışlara göre gerçekçi tahmin.
+ window.TEKNIK_VALUATION = (app, on, sold) => {
+  const h = React.createElement, canCost = window.TEKNIK_DEVCOST();
+  const tl = (n) => Math.round(Number(n || 0)).toLocaleString('tr-TR') + ' ₺';
+  const pct = (n) => '%' + (Math.round(n * 10) / 10).toLocaleString('tr-TR');
+  const DAY = 864e5, now = Date.now();
+  const born = (d) => { const t = parseInt(String(d.id || '').slice(0, -4), 36); return t > 1.5e12 && t <= now + DAY ? t : 0; };
+  const days = (d) => { const t = born(d); return t ? Math.max(0, Math.floor((now - t) / DAY)) : null; };
+  const price = (d) => Number(d.price || 0), cost = (d) => Number(d.cost || 0);
+  const card = { background: '#fff', borderRadius: 14, padding: '10px 12px', boxShadow: '0 3px 10px rgba(30,25,60,.06)' };
+  const box = (label, val, sub, color) => h('div', { key: label, style: { ...card, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 } }, h('div', { style: { fontSize: 11, fontWeight: 700, color: '#55555e' } }, label), h('div', { style: { fontSize: 16, fontWeight: 800, color: color || '#0d0d12', overflowWrap: 'anywhere' } }, val), sub ? h('div', { style: { fontSize: 11, color: '#55555e' } }, sub) : null);
+  const grid2 = (key, kids) => h('div', { key, style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, flex: 'none' } }, kids);
+  const out = [h('div', { key: 'vh', style: { fontSize: 13, fontWeight: 800, paddingTop: 2 } }, 'Vitrin değerlendirmesi')];
+  if (!on.length) return out.concat(h('div', { key: 've', style: { fontSize: 12, color: '#55555e' } }, 'Vitrinde cihaz yok.'));
+  const totalP = on.reduce((t, d) => t + price(d), 0);
+  if (!canCost) {
+    out.push(grid2('vg0', [box('Satış değeri', tl(totalP), on.length + ' cihaz'), box('Ortalama fiyat', tl(totalP / on.length))]));
+    out.push(h('div', { key: 'vn', style: { fontSize: 11, color: '#55555e' } }, 'Alış fiyatları ve kâr yalnızca yetkili kullanıcılara görünür.'));
+    return out;
+  }
+  const known = on.filter((d) => cost(d) > 0), unknown = on.length - known.length;
+  const totalC = known.reduce((t, d) => t + cost(d), 0), knownP = known.reduce((t, d) => t + price(d), 0);
+  const profit = knownP - totalC, margin = knownP ? profit / knownP * 100 : 0;
+  const posProfit = profit - knownP * 0.0199;
+  const pc = (v) => v > 0 ? '#0f5128' : v < 0 ? '#a32014' : '#0d0d12';
+  out.push(grid2('vg1', [
+    box('Satış değeri', tl(totalP), on.length + ' cihaz'),
+    box('Alış toplamı', tl(totalC), unknown ? unknown + ' cihazın alışı girilmemiş' : 'Hepsinin alışı girili'),
+    box('Beklenen kâr', tl(profit), 'Marj ' + pct(margin) + (unknown ? ' · alışı girili olanlar' : ''), pc(profit)),
+    box('Kartla satılırsa', tl(posProfit), '%1,99 POS komisyonu düşülünce', pc(posProfit))
+  ]));
+  // geçmiş satışlar: ortalama indirim ve satış süresi
+  const hist = (sold || []).filter((d) => price(d) > 0 && Number(d.soldFor || 0) > 0);
+  const disc = hist.length ? hist.reduce((t, d) => t + (1 - Number(d.soldFor) / price(d)), 0) / hist.length : null;
+  const sellDays = (sold || []).map((d) => { const b = born(d); return b && d.soldAt ? Math.max(0, (Number(d.soldAt) - b) / DAY) : null; }).filter((v) => v !== null);
+  const avgSell = sellDays.length ? sellDays.reduce((a, b) => a + b, 0) / sellDays.length : null;
+  if (disc !== null || avgSell !== null) {
+    const realProfit = disc !== null ? knownP * (1 - disc) - totalC : null;
+    out.push(grid2('vg2', [
+      disc !== null ? box('Gerçekçi kâr', tl(realProfit), 'Geçmişte ortalama ' + (disc >= 0 ? pct(disc * 100) + ' indirimle' : pct(-disc * 100) + ' üstüne') + ' satıldı', pc(realProfit)) : box('Gerçekçi kâr', '—', 'Henüz yeterli satış yok'),
+      avgSell !== null ? box('Ortalama satış süresi', Math.round(avgSell) + ' gün', sellDays.length + ' satılan cihaza göre') : box('Ortalama satış süresi', '—', 'Henüz yeterli satış yok')
+    ]));
+  }
+  // cihaz cihaz
+  const slow = avgSell !== null ? Math.max(14, Math.round(avgSell * 1.5)) : 30;
+  const rows = on.map((d) => { const c = cost(d), p = price(d), k = c > 0 ? p - c : null; return { d, c, p, k, m: k !== null && p ? k / p * 100 : null, g: days(d) }; })
+    .sort((a, b) => (a.k === null) - (b.k === null) || (a.m ?? 0) - (b.m ?? 0));
+  const low = rows.filter((r) => r.m !== null && r.m < 10).length, old = rows.filter((r) => r.g !== null && r.g >= slow).length;
+  const tips = [];
+  if (low) tips.push(low + ' cihazda kâr marjı %10’un altında.');
+  if (old) tips.push(old + ' cihaz ' + slow + ' gündür ya da daha uzun süredir vitrinde.');
+  if (unknown) tips.push(unknown + ' cihazın alış fiyatı girilmemiş; kâr hesabına katılmadı.');
+  if (tips.length) out.push(h('div', { key: 'vt', style: { ...card, background: '#fff8e1', border: '1px solid #f0dc9a', fontSize: 12, lineHeight: 1.5, color: '#5c4300' } }, tips.map((t, i) => h('div', { key: i }, '• ' + t))));
+  const chip = (t, bg, fg) => h('span', { key: t, style: { fontSize: 10, fontWeight: 800, borderRadius: 8, padding: '2px 7px', background: bg, color: fg, whiteSpace: 'nowrap' } }, t);
+  out.push(h('div', { key: 'vl', style: { display: 'flex', flexDirection: 'column', gap: 6, flex: 'none' } }, rows.map((r) => h('button', { key: r.d.id, type: 'button', onClick: () => app.setState({ cust: r.d.id, slide: {}, ask: null }), style: { ...card, border: 0, textAlign: 'left', fontFamily: 'inherit', display: 'flex', flexDirection: 'column', gap: 5, cursor: 'pointer' } },
+    h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+      h('span', { style: { fontSize: 13, fontWeight: 800, color: '#0d0d12' } }, [r.d.name, r.d.storage].filter(Boolean).join(' ')),
+      r.g !== null ? chip(r.g === 0 ? 'Bugün eklendi' : r.g + ' gündür vitrinde', r.g >= slow ? '#fde3df' : '#ececf1', r.g >= slow ? '#8f1c11' : '#44444c') : null,
+      r.k === null ? chip('Alış girilmemiş', '#fff3cd', '#6b4e00') : r.m < 10 ? chip('Düşük kâr', '#fde3df', '#8f1c11') : null),
+    h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6, fontSize: 11, color: '#55555e' } },
+      h('div', null, 'Alış', h('div', { style: { fontSize: 13, fontWeight: 800, color: '#0d0d12' } }, r.c > 0 ? tl(r.c) : '—')),
+      h('div', null, 'Satış', h('div', { style: { fontSize: 13, fontWeight: 800, color: '#0d0d12' } }, tl(r.p))),
+      h('div', null, 'Kâr', h('div', { style: { fontSize: 13, fontWeight: 800, color: r.k === null ? '#55555e' : pc(r.k) } }, r.k === null ? '—' : tl(r.k) + ' (' + pct(r.m) + ')')))))));
+  return out;
+ };
  window.TEKNIK_CHATICON = (size) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5A8.4 8.4 0 1 1 20.5 11.6z' }), React.createElement('path', { d: 'M8.5 11.5h7M8.5 8.5h5' }));
  window.TEKNIK_SHAREICON = (size, color) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13' }));
  window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0 });
@@ -1426,7 +1492,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="6d56e1bb8575";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="d68390688bf3";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

@@ -204,6 +204,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
     m.append(c);
 
     if (d.note) { const n = el('div', 'card note'); n.append(el('h2', '', 'Kondisyon'), el('p', '', d.note)); m.append(n); }
+    if (d.musteriNot) { const n = el('div', 'card note'); n.append(el('h2', '', 'Satıcının notu'), el('p', '', d.musteriNot)); m.append(n); }
     if (shop.address || shop.phone) { const a = el('div', 'card addr'); a.append(el('b', '', shop.name || ''), el('div', '', shop.address || ''), el('div', '', shop.phone || '')); m.append(a); }
 
     // contact bar

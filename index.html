@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TeknolifePlus">
 <title>TeknolifePlus</title>
-<meta name="tk-build" content="d68390688bf3">
+<meta name="tk-build" content="a6195071d1d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -598,7 +598,7 @@ Object.assign(Component.prototype, {
     h('div', { style: { fontSize: 10, color: '#55555e' } }, d.note || 'Kondisyon yok'),
     h('div', { style: { fontSize: 10, color: '#55555e', overflowWrap: 'anywhere' } }, (d.imei ? 'IMEI ' + d.imei : '') + (window.TEKNIK_OWN(d) && !d.soldAt ? (d.imei ? ' · ' : '') + 'Alış ' + tl(d.cost) : '')),
     (d.soldAt ? window.TEKNIK_SOLDINFO(this, d) : null),
-    window.TEKNIK_PRIVNOTE(this, d, x),
+    f.editId === d.id ? null : window.TEKNIK_NOTES(this, d),
     
     d.soldAt ? window.TEKNIK_ACTS(this, d) : (f.editId === d.id ? h('div', { key: 'edit', style: { display: 'flex', flexDirection: 'column', gap: 6 } }, ...window.TEKNIK_BRAND(this, f), this.field('name', 'Model', false), ...window.TEKNIK_DEVFIELDS(this, f, checks), h('div', { style: { display: 'flex', gap: 6 } }, h('button', { onClick: () => this.setState({ form: {}, err: '' }), style: { ...BTN, flex: 1, minHeight: 34, background: '#ececf1', color: '#0d0d12', fontSize: 12 } }, 'Vazgeç'), h('button', { onClick: () => { if (!(f.name || '').trim() || !Number(f.price)) return fail('Model ve satış fiyatı girin.'); const ge = window.TEKNIK_DEVCHECK(f); if (ge) return fail(ge); this.put({ devices: x.devices.map((y) => y.id === d.id ? { ...y, ...window.TEKNIK_DEVEXTRA(f), name: f.name.trim(), state: f.state || y.state, storage: gb(f.storage), color: f.color || '', note: f.note || '', imei: f.imei || '', cost: window.TEKNIK_COSTFIELD() ? Number(f.cost || 0) : y.cost, price: Number(f.price) } : y) }); this.setState({ form: {}, err: '' }); }, style: { ...BTN, flex: 1, minHeight: 34, background: '#5b21b6', color: '#fff', fontSize: 12 } }, 'Kaydet'))) : window.TEKNIK_ACTS(this, d)),
     true ? null : this.confirmBtn(d.id, 'Sil', () => this.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(this.pics(d).map((k) => [k, ''])) }))); };
@@ -1037,20 +1037,37 @@ Object.assign(Component.prototype, {
   const link = new URL('vitrin/', siteBase()).href;
   sendWA((shop ? shop + ' vitrinindeki cihazlar' : 'Vitrindeki cihazlarımız') + (count ? ' (' + count + ' cihaz)' : '') + '\n' + link, link);
  };
- // Özel not: yalnızca dükkan çalışanları görür. Müşteri sayfaları bu alanı hiç okumaz (vitrin_* fonksiyonları yalnızca seçili alanları döndürür).
- window.TEKNIK_PRIVNOTE = (app, d, x) => {
-  const h = React.createElement, timers = window.__privNoteT || (window.__privNoteT = {});
-  const save = (val) => { const v = String(val || '').slice(0, 2000); const devs = app.x().devices || []; const cur = devs.find((y) => y.id === d.id); if (!cur || (cur.ozelNot || '') === v) return; app.put({ devices: devs.map((y) => y.id === d.id ? { ...y, ozelNot: v } : y) }); };
-  return h('div', { key: 'privnote', style: { background: '#fff8e1', border: '1px solid #f0dc9a', borderRadius: 12, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 4 } },
-   h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, color: '#6b4e00' } },
-    h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('rect', { x: 5, y: 11, width: 14, height: 10, rx: 2 }), h('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' })),
-    'Özel not', h('span', { style: { fontWeight: 600, color: '#8a6d1f' } }, '· müşteri görmez')),
-   h('textarea', { key: 'pn' + d.id, defaultValue: d.ozelNot || '', rows: 3, maxLength: 2000, placeholder: 'Örn. kimden alındı, ekran değişti, pazarlık payı...', 'aria-label': 'Özel not (müşteri görmez)',
-    onChange: (e) => { const v = e.target.value; clearTimeout(timers[d.id]); timers[d.id] = setTimeout(() => save(v), 900); },
-    onBlur: (e) => { clearTimeout(timers[d.id]); save(e.target.value); },
-    style: { width: '100%', boxSizing: 'border-box', resize: 'vertical', minHeight: 60, border: '1px solid #ecd98f', borderRadius: 9, padding: '7px 9px', background: '#fffdf5', fontSize: 13, lineHeight: 1.4, fontFamily: 'inherit', color: '#0d0d12' } }));
+ // Not kutuları. Özel not: yalnızca dükkan görür; müşteri sayfaları bu alanı hiç okumaz (vitrin_* fonksiyonları seçili alanları döndürür).
+ // Müşteri notu: müşterinin cihaz sayfasında "Satıcının notu" olarak görünür.
+ const NOTE_KIND = {
+  ozel: { title: 'Özel not', hint: 'Müşteri görmez', ph: 'Örn. kimden alındı, ekran değişti, pazarlık payı...', bg: '#fffaeb', bd: '#f3e2a9', ink: '#6b4e00', pill: '#fbeec2', field: '#fffdf7', max: 2000,
+   icon: (h) => [h('rect', { key: 'a', x: 5, y: 11, width: 14, height: 10, rx: 2 }), h('path', { key: 'b', d: 'M8 11V8a4 4 0 0 1 8 0v3' })] },
+  musteri: { title: 'Müşteri notu', hint: 'Müşteri görür', ph: 'Örn. kutusu ve faturası var, takas kabul edilir...', bg: '#f1f7ff', bd: '#cfe0f7', ink: '#1d4f91', pill: '#dceafb', field: '#fbfdff', max: 1000,
+   icon: (h) => [h('path', { key: 'a', d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' }), h('circle', { key: 'b', cx: 12, cy: 12, r: 3 })] }
  };
- // Vitrin değerlendirmesi: alış ve satış fiyatına göre kâr, marj, geçmiş satışlara göre gerçekçi tahmin.
+ const fitNote = (el) => { if (!el) return; el.style.height = 'auto'; el.style.height = Math.min(180, Math.max(44, el.scrollHeight + 2)) + 'px'; };
+ window.TEKNIK_NOTEBOX = (kind, value, onText, key, opts) => {
+  const h = React.createElement, k = NOTE_KIND[kind], o = opts || {};
+  const ta = { key: key + 't', rows: 2, maxLength: k.max, placeholder: k.ph, 'aria-label': k.title + ' (' + k.hint.toLowerCase() + ')', ref: fitNote,
+   onInput: (e) => fitNote(e.target),
+   style: { display: 'block', width: '100%', boxSizing: 'border-box', resize: 'none', overflow: 'auto', minHeight: 44, maxHeight: 180, border: '1px solid ' + k.bd, borderRadius: 10, padding: '9px 11px', background: k.field, fontSize: 14, lineHeight: 1.45, fontFamily: 'inherit', color: '#0d0d12', outline: 'none' } };
+  if (o.uncontrolled) { ta.defaultValue = value; ta.onChange = (e) => onText(e.target.value); ta.onBlur = o.onBlur; }
+  else { ta.value = value; ta.onChange = (e) => onText(e.target.value); }
+  return h('div', { key, style: { background: k.bg, border: '1px solid ' + k.bd, borderRadius: 14, padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 } },
+   h('div', { style: { display: 'flex', alignItems: 'center', gap: 7 } },
+    h('span', { style: { width: 24, height: 24, borderRadius: 8, background: k.pill, color: k.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' } }, h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.3, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, k.icon(h))),
+    h('span', { style: { fontSize: 13, fontWeight: 800, color: k.ink } }, k.title),
+    h('span', { style: { marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: k.ink, background: k.pill, borderRadius: 999, padding: '3px 9px', whiteSpace: 'nowrap' } }, k.hint)),
+   h('textarea', ta));
+ };
+ // Cihaz ayrıntısında: yazdıkça kendiliğinden kaydedilir.
+ window.TEKNIK_NOTES = (app, d) => {
+  const h = React.createElement, timers = window.__noteT || (window.__noteT = {});
+  const save = (field, max) => (val) => { const v = String(val || '').slice(0, max); const devs = app.x().devices || []; const cur = devs.find((y) => y.id === d.id); if (!cur || (cur[field] || '') === v) return; app.put({ devices: devs.map((y) => y.id === d.id ? { ...y, [field]: v } : y) }); };
+  const box = (kind, field) => { const k = NOTE_KIND[kind], sv = save(field, k.max), t = d.id + field;
+   return window.TEKNIK_NOTEBOX(kind, d[field] || '', (v) => { clearTimeout(timers[t]); timers[t] = setTimeout(() => sv(v), 900); }, 'n' + field + d.id, { uncontrolled: true, onBlur: (e) => { clearTimeout(timers[t]); sv(e.target.value); } }); };
+  return h('div', { key: 'notes', style: { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 2 } }, d.soldAt ? null : box('musteri', 'musteriNot'), box('ozel', 'ozelNot'));
+ };
  window.TEKNIK_VALUATION = (app, on, sold) => {
   const h = React.createElement, canCost = window.TEKNIK_DEVCOST();
   const tl = (n) => Math.round(Number(n || 0)).toLocaleString('tr-TR') + ' ₺';
@@ -1117,7 +1134,7 @@ Object.assign(Component.prototype, {
  };
  window.TEKNIK_CHATICON = (size) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5A8.4 8.4 0 1 1 20.5 11.6z' }), React.createElement('path', { d: 'M8.5 11.5h7M8.5 8.5h5' }));
  window.TEKNIK_SHAREICON = (size, color) => React.createElement('svg', { 'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13' }));
- window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0 });
+ window.TEKNIK_DEVEXTRA = (f) => ({ brand: f.brand || 'Diğer', pil: window.TEKNIK_ISIPH(f) && f.pil ? Number(f.pil) : 0, garanti: f.gar === 'var' ? Number(f.garay) : 0, ...('musteriNot' in f ? { musteriNot: String(f.musteriNot || '').trim().slice(0, 1000) } : {}), ...('ozelNot' in f ? { ozelNot: String(f.ozelNot || '').trim().slice(0, 2000) } : {}) });
  window.TEKNIK_DEVINFO = (d) => [d.pil ? 'Pil %' + d.pil : '', d.garanti ? 'Garanti ' + d.garanti + ' ay' : d.garanti === 0 ? 'Garanti yok' : ''].filter(Boolean).join(' · ');
  window.TEKNIK_DEVFIELDS = (app, f, checks) => {
   const h = React.createElement, iph = window.TEKNIK_ISIPH(f), var_ = f.gar === 'var';
@@ -1130,6 +1147,7 @@ Object.assign(Component.prototype, {
   const r3 = []; if (iph) r3.push(['pil', 'Pil sağlığı (%)', true, 'Örn. 92']); if (var_) r3.push(['garay', 'Garanti süresi (ay)', true, 'Örn. 12']);
   if (r3.length) out.push(two('r3', r3));
   const alis = f.adding === 'alis'; out.push(two('r4', (window.TEKNIK_COSTFIELD() || alis) ? [['cost', 'Alış fiyatı (₺)', true], ['price', 'Satış fiyatı (₺)', true]] : [['price', 'Satış fiyatı (₺)', true]]));
+  out.push(window.TEKNIK_NOTEBOX('musteri', f.musteriNot || '', (v) => set({ musteriNot: v }), 'nf1'), window.TEKNIK_NOTEBOX('ozel', f.ozelNot || '', (v) => set({ ozelNot: v }), 'nf2'));
   if (alis) { out.unshift(h('div', { key: 'ttl', style: { fontSize: 14, fontWeight: 800, color: '#3b1486' } }, 'Yeni alış · müşteriden satın alınan cihaz (nakit ödenir)')); out.push(app.field('seller', 'Satıcı adı (isteğe bağlı)', false, 'Örn. Ahmet Yılmaz')); }
   return out;
  };
@@ -1193,7 +1211,7 @@ Object.assign(Component.prototype, {
    if (!adm) return h('div', { key: 'acts', style: { display: 'flex', gap: 8 } }, undo);
    return h('div', { key: 'acts', style: { display: 'flex', gap: 8 } }, undo, asking ? ib('d', 'Emin misin? Satış kaydı da silinir', tr, '#a32014', '#fff', () => { app.setState({ ask: null, cust: null }); app.put({ devices: x.devices.filter((y) => y.id !== d.id), sales: x.sales.filter((q) => !((q.items || []).length && q.items.every((i) => i.id === d.id))), ...Object.fromEntries(app.pics(d).map((k) => [k, ''])) }); }) : ib('d', 'Cihazı tamamen sil', tr, '#fbe0dc', '#9b1c14', () => app.setState({ ask: d.id }))); }
   return h('div', { key: 'acts', style: { display: 'flex', gap: 8 } },
-   ib('e', 'Düzenle', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', '#e1d8f8', '#3b1486', () => app.setState({ form: { editId: d.id, brand: window.TEKNIK_BRANDOF(d), name: d.name, state: d.state, storage: String(d.storage || '').replace(/\D/g, ''), color: d.color || '', note: d.note || '', imei: d.imei || '', cost: String(d.cost || ''), price: String(d.price || ''), pil: String(d.pil || ''), gar: d.garanti ? 'var' : 'yok', garay: String(d.garanti || '') }, err: '' })),
+   ib('e', 'Düzenle', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', '#e1d8f8', '#3b1486', () => app.setState({ form: { editId: d.id, brand: window.TEKNIK_BRANDOF(d), name: d.name, state: d.state, storage: String(d.storage || '').replace(/\D/g, ''), color: d.color || '', note: d.note || '', imei: d.imei || '', cost: String(d.cost || ''), price: String(d.price || ''), pil: String(d.pil || ''), gar: d.garanti ? 'var' : 'yok', garay: String(d.garanti || ''), musteriNot: d.musteriNot || '', ozelNot: d.ozelNot || '' }, err: '' })),
    ib('s', 'Sat', 'M6 6h15l-2 9H8L6 6zM6 6L5 3H2M9 20.5h.01M18 20.5h.01', '#146c34', '#fff', () => { app.open('satis'); app.setState({ form: { cart: { [d.id]: 1 } } }); }),
    window.TEKNIK_CAP('cihazSil') ? (asking ? ib('d', 'Emin misin?', 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', '#a32014', '#fff', () => { app.setState({ ask: null }); app.put({ devices: x.devices.filter((y) => y.id !== d.id), ...Object.fromEntries(app.pics(d).map((k) => [k, ''])) }); }) : ib('d', 'Sil', 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', '#fbe0dc', '#9b1c14', () => app.setState({ ask: d.id }))) : null);
  };
@@ -1492,7 +1510,7 @@ Object.assign(Component.prototype, {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="d68390688bf3";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="a6195071d1d4";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;

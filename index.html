@@ -125,24 +125,44 @@ function decodeLine(g) {
  }
  return null;
 }
-async function readPhoto(file) {
- const bmp = await createImageBitmap(file);
- if (window.BarcodeDetector) { try { const f = await new window.BarcodeDetector().detect(bmp); if (f.length) return f[0].rawValue; } catch (e) {} }
- const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
- const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
- for (const turn of [false, true]) {
-  const c = document.createElement('canvas'); c.width = turn ? h : w; c.height = turn ? w : h;
-  const x = c.getContext('2d');
-  if (turn) { x.translate(h, 0); x.rotate(Math.PI / 2); }
-  x.drawImage(bmp, 0, 0, w, h);
-  for (let j = 1; j < 60; j++) {
-   const d = x.getImageData(0, Math.floor(c.height * j / 60), c.width, 1).data;
-   const g = []; for (let i = 0; i < d.length; i += 4) g.push(d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1);
-   const res = decodeLine(g); if (res) return res;
-  }
- }
- return null;
+// IMEI: exactly 15 digits that pass the Luhn check. EID (32 digits), ICCID, serial numbers and the like are not IMEIs.
+function imeiOk(v) {
+ if (!/^\d{15}$/.test(v || '')) return false;
+ let sum = 0; for (let i = 0; i < 15; i++) { let n = Number(v[i]) * (i % 2 ? 2 : 1); sum += n > 9 ? n - 9 : n; }
+ return sum % 10 === 0;
 }
+// every barcode in the photo; stops early once `want` says a result is enough
+async function readCodes(file, want) {
+ const bmp = await createImageBitmap(file), out = [];
+ const add = (c) => { c = String(c || '').trim(); if (c && !out.includes(c)) out.push(c); return want && want(c); };
+ if (window.BarcodeDetector) { try { const f = await new window.BarcodeDetector().detect(bmp); for (const c of f) if (add(c.rawValue)) return out; } catch (e) {} }
+ for (const size of [2000, 1200]) {
+  const k = Math.min(1, size / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  for (const turn of [false, true]) {
+   const c = document.createElement('canvas'); c.width = turn ? h : w; c.height = turn ? w : h;
+   const x = c.getContext('2d');
+   if (turn) { x.translate(h, 0); x.rotate(Math.PI / 2); }
+   x.drawImage(bmp, 0, 0, w, h);
+   for (let j = 1; j < 120; j++) {
+    const d = x.getImageData(0, Math.floor(c.height * j / 120), c.width, 1).data;
+    const g = []; for (let i = 0; i < d.length; i += 4) g.push(d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1);
+    const res = decodeLine(g); if (res && add(res)) return out;
+   }
+  }
+  if (out.length) break;
+ }
+ return out;
+}
+async function readPhoto(file) { return (await readCodes(file, () => true))[0] || null; }
+// the IMEI in a photo, skipping EID / serial barcodes; { imei } or { other: <a barcode that is not an IMEI> }
+async function readImei(file) {
+ const digits = (c) => c.replace(/\D/g, '');
+ const codes = await readCodes(file, (c) => imeiOk(digits(c)));
+ const hit = codes.map(digits).find(imeiOk);
+ return hit ? { imei: hit, all: codes.map(digits).filter(imeiOk) } : { other: codes[0] || '' };
+}
+window.TEKNIK_IMEIOK = imeiOk;
 class Component extends DCLogic {
 state = { q: '', scanning: false, open: null, status: '', formOpen: false, scanFor: 'search', f: {}, info: '', error: '', records: [], listOpen: false, sel: null, edits: {}, draft: {}, msg: '', acc: '', accSel: null };
 leaveForm() {
@@ -222,9 +242,10 @@ query_() {
  this.setState((st) => {
   const v = st.f.imei || '';
   if (v.length !== 15) return { info: 'Önce 15 haneli IMEI girin.' };
+  if (!imeiOk(v)) return { info: 'IMEI hatalı görünüyor, numarayı kontrol edin.' };
   const same = st.records.find((r) => r.imei === v);
   if (same) return { f: { ...st.f, model: same.device, origin: same.origin || '' }, info: 'Bu cihaz daha önce kaydedilmiş: model ve kaynak dolduruldu.' };
-  const kin = st.records.find((r) => r.imei.slice(0, 8) === v.slice(0, 8));
+  const kin = st.records.find((r) => imeiOk(r.imei) && r.imei.slice(0, 8) === v.slice(0, 8));
   if (kin) return { f: { ...st.f, model: kin.device }, info: 'Model, önceki kayıtlarınızdan dolduruldu. Kontrol edin ve cihaz kaynağını seçin.' };
   let sum = 0; for (let i = 0; i < 15; i++) { let n = Number(v[i]) * (i % 2 ? 2 : 1); sum += n > 9 ? n - 9 : n; }
   return { info: sum % 10 ? 'IMEI hatalı görünüyor, numarayı kontrol edin.' : 'IMEI biçimi geçerli. Otomatik sorgu henüz bağlı değil: Model ve kaynağı elle girin.' };
@@ -409,7 +430,7 @@ if (n) {
 }
 const results = found.map((r) => ({ ...r, open: this.state.open === r.id || found.length === 1, pick: () => r.go ? r.go() : r.page ? this.open(r.page) : this.openRec(services.find((x) => x.no === r.id)) }));
 const found_ = (code) => this.state.scanFor === 'form'
- ? (this.setState({ f: { ...this.state.f, imei: code.replace(/\D/g, '').slice(0, 15), model: '', origin: '' }, scanning: false, status: '' }), this.query_())
+ ? (window.TEKNIK_IMEIOK(code.replace(/\D/g, '')) ? (this.setState({ f: { ...this.state.f, imei: code.replace(/\D/g, ''), model: '', origin: '' }, scanning: false, status: '' }), this.query_()) : this.setState({ status: 'Okunan barkod IMEI değil (EID ya da seri no olabilir). IMEI barkodunu çekin.' }))
  : this.setState({ q: code, scanning: false, open: null, status: '' });
 const f = { name: '', phone: '', imei: '', model: '', origin: '', fault: '', job: '', ...this.state.f };
 const set = (k, v) => this.setState((st) => ({ f: { ...st.f, [k]: v }, error: '' }));
@@ -429,6 +450,7 @@ const save = () => {
  if (miss.length) return this.setState({ error: 'Eksik: ' + miss.join(', ') });
  if (f.phone.replace(/\D/g, '').length !== 11) return this.setState({ error: 'Telefon numarası eksik.' });
  if (!f.noImei && f.imei.length !== 15) return this.setState({ error: 'IMEI 15 haneli olmalı.' });
+ if (!f.noImei && !imeiOk(f.imei)) return this.setState({ error: 'IMEI hatalı görünüyor, numarayı kontrol edin.' });
  if (this.state.editing) {
   const id = this.state.editing;
   const records = this.state.records.map((r) => r.no !== id ? r : { ...r, name: f.name.trim(), phone: f.phone, imei: f.noImei ? 'Bilinmiyor' : f.imei, device: f.model, origin: f.origin, raw: f.fault, job: f.job, fault: f.fault + ' · ' + f.origin });
@@ -451,11 +473,11 @@ return {
  photoForm: async (e) => {
   const input = e.target, file = input.files && input.files[0]; if (!file) return;
   this.setState({ info: 'Barkod okunuyor...', error: '' });
-  let code = null; try { code = await readPhoto(file); } catch (err) {}
+  let r = {}; try { r = await readImei(file); } catch (err) {}
   input.value = '';
   if (!this.state.formOpen) return;
-  const imei = (code || '').replace(/\D/g, '').slice(0, 15);
-  if (imei.length !== 15) return this.setState({ info: 'IMEI barkodu okunamadı. Tekrar çekin ya da elle yazın.' });
+  const imei = r.imei || '';
+  if (!imei) return this.setState({ info: r.other ? 'Okunan barkod IMEI değil (EID ya da seri no olabilir). IMEI barkodunu çekin ya da elle yazın.' : 'IMEI barkodu okunamadı. Barkodu yakından, net ve yatay çekin ya da elle yazın.' });
   this.setState((st) => ({ f: { ...st.f, imei, noImei: false, model: '', origin: '' } }));
   this.query_();
  },
@@ -498,7 +520,7 @@ return {
  photo: async (e) => {
   const input = e.target, file = input.files && input.files[0]; if (!file) return;
   this.setState({ status: 'Barkod okunuyor...' });
-  let code = null; try { code = await readPhoto(file); } catch (err) {}
+  let code = null; try { code = this.state.scanFor === 'form' ? (await readImei(file)).imei : await readPhoto(file); } catch (err) {}
   input.value = '';
   if (!this.state.scanning) return;
   if (code) found_(code.trim());
@@ -558,7 +580,7 @@ Object.assign(Component.prototype, {
  addPics(id, urls) { this.setState((st) => { const e = { ...X0, ...(st.extra || {}) }, add = {}; const devices = e.devices.map((d) => { if (d.id !== id) return d; const cur = (d.photos || ['photo-' + id]).filter((k) => e[k]); const keys = urls.slice(0, Math.max(0, 8 - cur.length)).map((url) => { const k = 'photo-' + id + '-' + uid(); add[k] = url; return k; }); return { ...d, photos: cur.concat(keys) }; }); return { extra: { ...e, ...add, devices } }; }); },
  slides(d) { const x = this.x(), list = this.pics(d), i = Math.min((this.state.slide || {})[d.id] || 0, Math.max(0, list.length - 1)); return [list.length ? h('div', { key: 'sc', 'data-slides': list.length > 1 ? d.id : undefined, onScroll: (e) => { const el = e.currentTarget, n = Math.round(el.scrollLeft / (el.clientWidth || 1)); if (n !== ((this.state.slide || {})[d.id] || 0)) this.setState((st) => ({ slide: { ...(st.slide || {}), [d.id]: n } })); }, style: { position: 'absolute', inset: 0, display: 'flex', overflowX: list.length > 1 ? 'auto' : 'hidden', overflowY: 'hidden', scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' } }, list.map((k, n) => h('img', { key: k, src: x[k], alt: d.name + ' fotoğraf ' + (n + 1), draggable: false, style: { flex: '0 0 100%', width: '100%', height: '100%', objectFit: 'cover', scrollSnapAlign: 'start', scrollSnapStop: 'always' } }))) : h('span', { key: 'no', style: { fontSize: 11, color: '#55555e' } }, 'Fotoğraf yok'), list.length > 1 ? h('span', { key: 'n', style: { position: 'absolute', right: 5, top: 5, background: 'rgba(17,17,20,.7)', color: '#fff', borderRadius: 9, padding: '1px 7px', fontSize: 10, fontWeight: 700, pointerEvents: 'none' } }, (i + 1) + '/' + list.length) : null]; },
  addImei(imei) { this.setState((st) => ({ imeis: [imei].concat((st.imeis || []).filter((y) => y !== imei)), err: '', scanMsg: '' })); },
- async scanImei(file) { this.setState({ scanMsg: 'Barkod okunuyor...', err: '' }); let codes = []; try { if (window.BarcodeDetector) { const bmp = await createImageBitmap(file); codes = (await new window.BarcodeDetector().detect(bmp)).map((c) => c.rawValue); } } catch (e) {} if (!codes.length) { try { codes = [await readPhoto(file)]; } catch (e) {} } const found = codes.map((c) => String(c || '').replace(/\D/g, '')).filter((c) => c.length === 15); if (!found.length) return this.setState({ scanMsg: 'IMEI barkodu okunamadı. Barkodu yakından, net ve yatay çekin.' }); found.reverse().forEach((c) => this.addImei(c)); },
+ async scanImei(file) { this.setState({ scanMsg: 'Barkod okunuyor...', err: '' }); let found = []; try { found = (await readImei(file)).all || []; } catch (e) {} if (!found.length) return this.setState({ scanMsg: 'IMEI barkodu okunamadı. Barkodu yakından, net ve yatay çekin.' }); found.reverse().forEach((c) => this.addImei(c)); },
  openImei() { this.open('imei'); this.setState({ scanMsg: '' }); if (!this.cam) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.setAttribute('data-cam', ''); i.style.cssText = 'position:fixed;left:-999px;opacity:0'; i.onchange = () => { const file = i.files && i.files[0]; i.value = ''; if (file) { if (this.state.page !== 'imei') this.open('imei'); this.scanImei(file); } }; document.body.appendChild(i); this.cam = i; } this.cam.click(); },
  page(v) {
   const p = this.state.page, x = this.x(), f = this.state.form || {};

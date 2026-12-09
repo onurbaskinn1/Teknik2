@@ -188,13 +188,13 @@ window.TEKNIK_CAMSCAN = (opts) => {
   box.append(f);
  });
  const flash = el('div', 'position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .25s;pointer-events:none'); box.append(flash);
- const zooms = el('div', 'display:flex;justify-content:center;gap:8px');
+ const zooms = el('div', 'display:flex;justify-content:center;gap:6px');
  const hint = el('div', 'font-size:14px;line-height:1.4;color:#44444c', 'Barkodları çerçevelere hizalayın. Okununca kendiliğinden kapanır; olmazsa Çek’e basın.');
  const msg = el('div', 'min-height:18px;font-size:13px;font-weight:700;color:#a32014');
- const btns = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:10px');
- const shoot = el('button', font + 'height:44px;border:0;border-radius:14px;background:#d9d0f3;color:#4c1d95;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px');
- shoot.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#5b21b6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5" fill="#d9d0f3"/></svg>Çek';
- const cancel = el('button', font + 'height:44px;border:0;border-radius:14px;background:#e3e3ea;color:#2a2a33;font-size:15px;font-weight:800', 'Vazgeç');
+ const btns = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+ const shoot = el('button', font + 'height:30px;border:0;border-radius:10px;background:#d9d0f3;color:#4c1d95;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px');
+ shoot.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#5b21b6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5" fill="#d9d0f3"/></svg>Çek';
+ const cancel = el('button', font + 'height:30px;border:0;border-radius:10px;background:#e3e3ea;color:#2a2a33;font-size:13px;font-weight:800', 'Vazgeç');
  btns.append(shoot, cancel);
  card.append(head, box, zooms, hint, msg, btns); wrap.append(card); document.body.append(wrap);
 
@@ -245,8 +245,8 @@ window.TEKNIK_CAMSCAN = (opts) => {
   msg.style.color = '#a32014'; msg.textContent = 'Okunamadı. Biraz yaklaşın ya da 2× deneyin, telefonu düz tutun.';
  };
  const setZoom = async (z, chip) => {
-  [...zooms.children].forEach((b) => { b.style.background = '#e3e3ea'; b.style.border = '2px solid transparent'; b.style.color = '#2a2a33'; });
-  chip.style.background = '#e7e0fb'; chip.style.border = '2px solid #5b21b6'; chip.style.color = '#4c1d95';
+  [...zooms.children].forEach((b) => { b.style.background = '#e3e3ea'; b.style.border = '1.5px solid transparent'; b.style.color = '#2a2a33'; });
+  chip.style.background = '#e7e0fb'; chip.style.border = '1.5px solid #5b21b6'; chip.style.color = '#4c1d95';
   const caps = track && track.getCapabilities ? track.getCapabilities() : {};
   if (caps.zoom && z >= caps.zoom.min && z <= caps.zoom.max) { digital = 1; video.style.transform = 'none'; try { await track.applyConstraints({ advanced: [{ zoom: z }] }); return; } catch (e) {} }
   digital = Math.max(1, z); video.style.transform = 'scale(' + digital + ')';
@@ -255,7 +255,7 @@ window.TEKNIK_CAMSCAN = (opts) => {
   const caps = track && track.getCapabilities ? track.getCapabilities() : {};
   const list = caps.zoom && caps.zoom.min <= 0.5 ? [0.5, 1, 2, 3] : [1, 2, 3];
   list.forEach((z) => {
-   const b = el('button', font + 'min-width:46px;height:34px;padding:0 10px;border-radius:17px;border:2px solid transparent;background:#e3e3ea;color:#2a2a33;font-size:13px;font-weight:800', String(z).replace('.', ',') + '×');
+   const b = el('button', font + 'min-width:32px;height:22px;padding:0 7px;border-radius:11px;border:1.5px solid transparent;background:#e3e3ea;color:#2a2a33;font-size:11px;font-weight:800', String(z).replace('.', ',') + '×');
    b.onclick = () => setZoom(z, b); zooms.append(b); if (z === 1) setZoom(1, b);
   });
  };

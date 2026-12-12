@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vitrindeki cihaz</title>
+<meta name="description" content="Cihazın fotoğrafları, özellikleri ve fiyatı">
+<meta property="og:title" content="Vitrindeki cihaz">
+<meta property="og:description" content="Fotoğrafları, özellikleri ve fiyatı görmek için dokunun.">
+<meta property="og:type" content="product">
+<meta property="og:image" content="icon.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
+<meta name="theme-color" content="#f1f1f5">
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f1f1f5;color:#0d0d12;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+.shop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.shop img{width:40px;height:40px;border-radius:12px}
+.shop b{font-size:17px;font-weight:800}
+.shop small{display:block;font-size:12px;color:#55555e}
+.shop .home{margin-left:auto;flex:none;width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(30,25,60,.1);color:#3b1486;text-decoration:none}
+.shop .home:active{transform:scale(.94)}
+.gal{position:relative;border-radius:20px;overflow:hidden;background:#e8e8ee;aspect-ratio:1/1;box-shadow:0 6px 18px rgba(30,25,60,.08)}
+.track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.nophoto{display:flex;height:100%;align-items:center;justify-content:center;font-size:14px;color:#55555e}
+.count{position:absolute;right:10px;top:10px;background:rgba(17,17,20,.7);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}
+.dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}
+.dots i{width:7px;height:7px;border-radius:4px;background:#d4d4dc;transition:all .2s}
+.dots i.on{width:18px;background:#5b21b6}
+.badge{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800}
+.badge.sold{background:#a32014;color:#fff}
+.card{background:#fff;border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 6px 18px rgba(30,25,60,.07)}
+h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.sub{margin-top:4px;font-size:14px;color:#55555e}
+.price{margin-top:12px;font-size:28px;font-weight:800;color:#3b1486}
+.soldnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fbe0dc;color:#8f1c11;font-size:14px;font-weight:700}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.spec{background:#f6f4fd;border-radius:14px;padding:10px 12px}
+.spec span{display:block;font-size:11px;font-weight:700;color:#55555e}
+.spec b{display:block;margin-top:2px;font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.note h2{margin:0 0 6px;font-size:14px;font-weight:800}
+.note p{margin:0;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.addr{font-size:13px;color:#55555e;line-height:1.5}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:rgba(241,241,245,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar div{max-width:520px;margin:0 auto;display:flex;gap:8px}
+.bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;font-size:15px;font-weight:800;text-decoration:none}
+.wa{background:#1f9d55;color:#fff}
+.call{background:#e1d8f8;color:#3b1486;flex:0 0 34%!important}
+.others{margin-top:22px}
+.others h2{margin:0 0 4px;font-size:18px;font-weight:800}
+.others .hint{margin:0 0 10px;font-size:13px;color:#55555e}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ocw{position:relative;min-width:0}
+.osh{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.12);color:#3b1486;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.osh:active{transform:scale(.92)}
+.trow{display:flex;align-items:flex-start;gap:10px}
+.trow h1{flex:1;min-width:0}
+.trow .osh{position:static;flex:none;width:38px;height:38px;border-radius:19px;background:#f6f4fd;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:rgba(17,17,20,.88);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9;pointer-events:none}
+.oc{display:block;background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(30,25,60,.07)}
+.oc .ph{aspect-ratio:1/1;background:#e8e8ee;display:flex;align-items:center;justify-content:center;font-size:12px;color:#55555e}
+.oc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.oc .tx{padding:8px 10px 10px}
+.oc b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc small{display:block;margin-top:2px;font-size:12px;color:#55555e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc span{display:block;margin-top:4px;font-size:15px;font-weight:800;color:#3b1486}
+.msg{margin-top:40px;text-align:center;font-size:15px;color:#55555e;line-height:1.5}
+</style>
+</head>
+<body>
+<main id="m"><div class="msg">Cihaz bilgileri yükleniyor...</div></main>
+<script>
+(() => {
+  const m = document.getElementById('m');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
+  const tl = (n) => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
+  const fail = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); others(''); };
+  const params = new URLSearchParams(location.search);
+  let id = window.CIHAZ_ID || params.get('id') || '';
+  const kod = String(window.CIHAZ_KOD || params.get('k') || '');
+  const ROOT = window.CIHAZ_ROOT || '';
+  const CFG = window.TEKNIK_CONFIG || {};
+  const API = String(CFG.url || '').replace(/\/+$/, '');
+  const FOTO = API + '/functions/v1/vitrin-foto';
+  const okId = (x) => /^[a-z0-9]{4,24}$/.test(x || '');
+  const rpc = (n, b) => fetch(API + '/rest/v1/rpc/' + n, {
+    method: 'POST', cache: 'no-store',
+    headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(b || {})
+  }).then((r) => r.ok ? r.json() : Promise.reject(r.status));
+
+  // Müşterinin cihazı başkasına göndermesi: telefonun kendi paylaşım menüsü (WhatsApp, Instagram, mesaj...).
+  const kodMap = {};
+  if (/^\d{1,7}$/.test(kod) && okId(id)) kodMap[id] = Number(kod);
+  const SHARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+  let toastT = null;
+  const toast = (t) => { let e = document.querySelector('.toast'); if (!e) { e = el('div', 'toast'); e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2200); };
+  const shareLink = (did) => new URL(kodMap[did] ? ROOT + 'c/k/' + kodMap[did] + '.html' : ROOT + 'cihaz.html?id=' + did, location.href).href;
+  function shareDevice(x, shop) {
+    const url = shareLink(x.id);
+    const info = [x.name, x.storage].filter(Boolean).join(' ') + (x.price ? ' · ' + tl(x.price) : '') + (shop ? ' — ' + shop : '');
+    if (navigator.share) { navigator.share({ title: info, text: info, url }).catch(() => {}); return; }
+    const done = () => toast('Link kopyalandı');
+    try { navigator.clipboard.writeText(info + '\n' + url).then(done, () => window.prompt('Linki kopyalayın:', url)); } catch (e) { window.prompt('Linki kopyalayın:', url); }
+  }
+  function shareBtn(x, shop) {
+    const b = el('button', 'osh'); b.type = 'button'; b.setAttribute('aria-label', (x.name || 'Cihaz') + ' paylaş'); b.title = 'Paylaş';
+    b.innerHTML = SHARE_SVG;
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); shareDevice(x, shop); });
+    return b;
+  }
+
+  // Üst başlık: dükkan adı; cihaz sayfalarında sağda vitrin ana sayfasına dönen ev simgesi.
+  function header(name, sub, home) {
+    const sh = el('div', 'shop'); const ic = el('img'); ic.src = ROOT + 'icon-192.png?v=2'; ic.alt = '';
+    const st = el('div'); st.append(el('b', '', name || 'Vitrin'), el('small', '', sub));
+    sh.append(ic, st);
+    if (home) {
+      const a = el('a', 'home'); a.href = ROOT + 'cihaz.html?vitrin=1'; a.setAttribute('aria-label', 'Vitrin ana sayfası'); a.title = 'Vitrin ana sayfası';
+      a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
+      sh.append(a);
+    }
+    return sh;
+  }
+
+  // Vitrindeki diğer satıştaki cihazlar: her açılışta veritabanından canlı okunur.
+  function others(exclude, all) {
+    rpc('vitrin_satista').then((v) => {
+      ((v && v.devices) || []).forEach((x) => { if (x && okId(x.id) && x.kod) kodMap[x.id] = x.kod; });
+      const list = ((v && v.devices) || []).filter((x) => x && okId(x.id) && x.id !== exclude);
+      if (!list.length) { if (all) fail2('Şu an vitrinde satışta cihaz yok.'); return; }
+      if (all && v.shop) document.title = v.shop + ' · Vitrin';
+      const sec = el('section', 'others');
+      sec.append(el('h2', '', all ? 'Vitrindeki cihazlar' : 'Diğer cihazlarımız'));
+      sec.append(el('p', 'hint', all ? list.length + ' cihaz satışta. Detay için dokunun.' : 'Bu cihaz size uygun değilse vitrindeki diğer seçeneklere göz atın.'));
+      const g = el('div', 'ogrid');
+      list.forEach((x) => {
+        const a = el('a', 'oc'); a.href = ROOT + 'cihaz.html?id=' + x.id;
+        const ph = el('div', 'ph');
+        if (x.foto) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = FOTO + '?id=' + x.id + '&v=' + encodeURIComponent(x.foto); ph.append(im); } else ph.textContent = 'Fotoğraf yok';
+        const tx = el('div', 'tx');
+        tx.append(el('b', '', x.name || 'Cihaz'), el('small', '', [x.storage, x.ram ? x.ram + ' RAM' : '', x.color, x.pil ? 'Pil %' + x.pil : ''].filter(Boolean).join(' · ') || x.state || ''));
+        if (x.price) tx.append(el('span', '', tl(x.price)));
+        a.append(ph, tx);
+        const w = el('div', 'ocw'); w.append(a, shareBtn(x, v.shop)); g.append(w);
+      });
+      sec.append(g); if (all) m.textContent = '';
+      if (!m.querySelector('.shop')) m.prepend(header(v.shop, all ? 'Vitrindeki cihazlar' : 'Vitrin', !all));
+      m.append(sec);
+    }).catch(() => { if (all) fail2('Vitrin yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'); });
+  }
+  const fail2 = (t) => { m.textContent = ''; m.append(el('div', 'msg', t)); };
+  if (!API || !CFG.key) return fail2('Sayfa ayarları eksik.');
+  if (!id && !kod && (window.VITRIN_ALL || params.has('vitrin'))) { fail2('Vitrin yükleniyor...'); return others('', true); }
+
+  const find = /^\d{1,7}$/.test(kod) ? rpc('vitrin_kod_cihaz', { p_kod: Number(kod) }) : Promise.resolve(id);
+  find.then((x) => {
+    if (!okId(x)) return fail(kod || id ? 'Bu cihaz artık vitrinde değil.' : 'Bu bağlantı geçersiz. Lütfen satıcıdan yeni bağlantı isteyin.');
+    id = x;
+    return rpc('vitrin_cihaz', { p_id: id }).then((d) => d ? render(d) : fail('Bu cihaz artık vitrinde değil.'));
+  }).catch(() => fail('Bilgiler yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'));
+
+  function render(d) {
+    const shop = d.shop || {};
+    const title = [d.name, d.storage].filter(Boolean).join(' ');
+    document.title = title + (shop.name ? ' · ' + shop.name : '');
+    m.textContent = '';
+
+    // shop header
+    m.append(header(shop.name, 'Vitrindeki cihaz', true));
+
+    // photos
+    const photos = (d.photos || []).filter((p) => typeof p === 'string' && p.startsWith('data:image/'));
+    const gal = el('div', 'gal');
+    let dots = null;
+    if (photos.length) {
+      const tr = el('div', 'track');
+      photos.forEach((src, i) => { const im = el('img'); im.src = src; im.alt = (d.name || 'Cihaz') + ' fotoğraf ' + (i + 1); tr.append(im); });
+      gal.append(tr);
+      if (photos.length > 1) {
+        const cnt = el('div', 'count', '1/' + photos.length); gal.append(cnt);
+        dots = el('div', 'dots'); photos.forEach((_, i) => dots.append(el('i', i ? '' : 'on')));
+        tr.addEventListener('scroll', () => { const n = Math.round(tr.scrollLeft / (tr.clientWidth || 1)); cnt.textContent = (n + 1) + '/' + photos.length; [...dots.children].forEach((x, k) => x.className = k === n ? 'on' : ''); }, { passive: true });
+      }
+    } else gal.append(el('div', 'nophoto', 'Fotoğraf eklenmemiş'));
+    gal.append(el('div', 'badge' + (d.sold ? ' sold' : ''), d.sold ? 'Satıldı' : 'Satışta'));
+    m.append(gal); if (dots) m.append(dots);
+
+    // main info
+    const c = el('div', 'card');
+    const tr = el('div', 'trow'); tr.append(el('h1', '', d.name || 'Cihaz'));
+    if (!d.sold) tr.append(shareBtn({ id, name: d.name, storage: d.storage, price: d.price }, shop.name));
+    c.append(tr);
+    const sub = [d.brand && d.brand !== 'Diğer' && !String(d.name || '').toLocaleLowerCase('tr').includes(d.brand.toLocaleLowerCase('tr')) ? d.brand : ''].filter(Boolean).join(' · ');
+    if (sub) c.append(el('div', 'sub', sub));
+    if (d.sold) c.append(el('div', 'soldnote', 'Bu cihaz satıldı. Benzer cihazlar için bize yazın.'));
+    else if (d.price) c.append(el('div', 'price', tl(d.price)));
+    const specs = [['Hafıza', d.storage], ['RAM', d.ram], ['Renk', d.color], ['Durum', d.state], ['Pil sağlığı', d.pil ? '%' + d.pil : ''], ['Garanti', d.garanti ? d.garanti + ' ay' : d.garanti === 0 ? 'Yok' : ''], ['Kayıt', d.pasaport ? 'Pasaport kayıtlı' : '']].filter((s) => s[1]);
+    if (specs.length) { const g = el('div', 'specs'); specs.forEach(([k, v]) => { const s = el('div', 'spec'); s.append(el('span', '', k), el('b', '', v)); g.append(s); }); c.append(g); }
+    m.append(c);
+
+    if (d.note) { const n = el('div', 'card note'); n.append(el('h2', '', 'Kondisyon'), el('p', '', d.note)); m.append(n); }
+    if (d.musteriNot) { const n = el('div', 'card note'); n.append(el('h2', '', 'Satıcının notu'), el('p', '', d.musteriNot)); m.append(n); }
+    if (shop.address || shop.phone) { const a = el('div', 'card addr'); a.append(el('b', '', shop.name || ''), el('div', '', shop.address || ''), el('div', '', shop.phone || '')); m.append(a); }
+
+    // contact bar
+    const digits = String(shop.phone || '').replace(/\D/g, '');
+    if (digits.length >= 10) {
+      const intl = digits.length === 10 ? '90' + digits : digits.length === 11 && digits[0] === '0' ? '9' + digits : digits;
+      const local = digits.length === 10 ? '0' + digits : digits;
+      const text = d.sold ? 'Merhaba, ' + title + ' satılmış. Benzer cihazınız var mı?' : 'Merhaba, vitrininizdeki ' + title + (d.price ? ' (' + tl(d.price) + ')' : '') + ' hakkında bilgi almak istiyorum.\n' + location.href;
+      const bar = el('div', 'bar'), row = el('div');
+      const call = el('a', 'call', 'Ara'); call.href = 'tel:' + local;
+      const wa = el('a', 'wa', 'WhatsApp’tan yaz'); wa.href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
+      row.append(call, wa); bar.append(row); document.body.append(bar);
+    }
+    others(id);
+  }
+})();
+</script>
+</body>
+</html>

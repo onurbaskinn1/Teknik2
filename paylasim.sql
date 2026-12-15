@@ -6,7 +6,7 @@ declare d jsonb; pr jsonb; pics jsonb;
 begin
   if p_id is null or p_id !~ '^[a-z0-9]{4,24}$' then return null; end if;
   select data->'v' into d from docs where id = 'a:devices:' || p_id and not deleted;
-  if d is null then return null; end if;
+  if d is null or coalesce(d->>'passive', 'false') = 'true' then return null; end if;
   select coalesce(data->'v', '{}'::jsonb) into pr from docs where id = 'x:profile' and not deleted;
   select coalesce(jsonb_agg(x.data->'v' order by k.n), '[]'::jsonb) into pics
     from jsonb_array_elements_text(coalesce(d->'photos', jsonb_build_array('photo-' || p_id))) with ordinality k(key, n)
@@ -33,7 +33,7 @@ language sql stable security definer set search_path = public as $$
   with pr as (select coalesce((select data->'v'->>'name' from docs where id = 'x:profile' and not deleted), '') as shop),
   dev as (
     select data->'v' as d, substr(id, 11) as did, data->'pos' as pos from docs
-    where id like 'a:devices:%' and not deleted and substr(id, 11) ~ '^[a-z0-9]{4,24}$'
+    where id like 'a:devices:%' and not deleted and coalesce(data->'v'->>'passive', 'false') <> 'true' and substr(id, 11) ~ '^[a-z0-9]{4,24}$'
   )
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', did, 'pos', pos, 'name', d->>'name', 'brand', d->>'brand', 'state', d->>'state', 'storage', d->>'storage',

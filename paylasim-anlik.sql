@@ -43,7 +43,7 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'shop', coalesce((select data->'v'->>'name' from docs where id = 'x:profile' and not deleted), ''),
     'devices', coalesce(jsonb_agg(jsonb_build_object(
-      'id', substr(d.id, 11), 'kod', k.kod, 'name', d.data->'v'->>'name', 'storage', d.data->'v'->>'storage',
+      'id', substr(d.id, 11), 'kod', k.kod, 'name', d.data->'v'->>'name', 'brand', d.data->'v'->>'brand', 'storage', d.data->'v'->>'storage',
       'ram', nullif(d.data->'v'->>'ram', ''),
       'color', d.data->'v'->>'color', 'state', d.data->'v'->>'state', 'pil', d.data->'v'->'pil', 'price', d.data->'v'->'price',
       'foto', (select key from jsonb_array_elements_text(coalesce(d.data->'v'->'photos', jsonb_build_array('photo-' || substr(d.id, 11)))) with ordinality p(key, n)
@@ -51,7 +51,7 @@ language sql stable security definer set search_path = public as $$
                where p.key like 'photo-' || substr(d.id, 11) || '%' order by p.n limit 1)
     ) order by (d.data->>'pos')::numeric desc nulls last, d.id), '[]'::jsonb))
   from docs d left join vitrin_kod k on k.dev = substr(d.id, 11)
-  where d.id like 'a:devices:%' and not d.deleted and (d.data->'v'->>'soldAt') is null and substr(d.id, 11) ~ '^[a-z0-9]{4,24}$'
+  where d.id like 'a:devices:%' and not d.deleted and (d.data->'v'->>'soldAt') is null and coalesce(d.data->'v'->>'passive', 'false') <> 'true' and substr(d.id, 11) ~ '^[a-z0-9]{4,24}$'
 $$;
 
 -- Önizleme ve liste fotoğrafı: cihazın ilk fotoğrafı (satılmışsa yok). p_ilk: vitrindeki ilk fotoğraflı cihaz.
@@ -68,7 +68,7 @@ begin
   end if;
   if did is null or did !~ '^[a-z0-9]{4,24}$' then return null; end if;
   select data->'v' into d from docs where id = 'a:devices:' || did and not deleted;
-  if d is null or (d->>'soldAt') is not null then return null; end if;
+  if d is null or (d->>'soldAt') is not null or coalesce(d->>'passive', 'false') = 'true' then return null; end if;
   select x.data->>'v' into v from jsonb_array_elements_text(coalesce(d->'photos', jsonb_build_array('photo-' || did))) with ordinality k(key, n)
     join docs x on x.id = 'x:' || k.key and not x.deleted and x.data->>'v' like 'data:image/%'
     where k.key like 'photo-' || did || '%' order by k.n limit 1;

@@ -53,6 +53,7 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
 .others{margin-top:22px}
 .others h2{margin:0 0 4px;font-size:18px;font-weight:800}
 .others .hint{margin:0 0 10px;font-size:13px;color:#55555e}
+.bsep{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 0}.bsep b{font-size:14px;font-weight:800;color:#0d0d12}.bsep i{flex:1;height:1px;background:#c8c8d2}
 .ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ocw{position:relative;min-width:0}
 .osh{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.12);color:#3b1486;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -138,7 +139,14 @@ h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
       sec.append(el('h2', '', all ? 'Vitrindeki cihazlar' : 'Diğer cihazlarımız'));
       sec.append(el('p', 'hint', all ? list.length + ' cihaz satışta. Detay için dokunun.' : 'Bu cihaz size uygun değilse vitrindeki diğer seçeneklere göz atın.'));
       const g = el('div', 'ogrid');
-      list.forEach((x) => {
+      const brandOf = (x) => { const b = String(x.brand || '').trim(); if (b) return /^(apple|iphone)$/i.test(b) ? 'Apple' : b; const n = String(x.name || '').toLowerCase(); if (/ip(h|a)one|ipad|apple|macbook|airpods/.test(n)) return 'Apple'; if (/samsung|galaxy/.test(n)) return 'Samsung'; if (/redmi|xiaomi|poco/.test(n)) return 'Xiaomi'; if (/infinix/.test(n)) return 'Infinix'; if (/tecno/.test(n)) return 'Tecno'; if (/oppo/.test(n)) return 'Oppo'; if (/realme/.test(n)) return 'Realme'; if (/huawei/.test(n)) return 'Huawei'; if (/honor/.test(n)) return 'Honor'; if (/vivo/.test(n)) return 'Vivo'; if (/general mobile|gm /.test(n)) return 'General Mobile'; return 'Diğer'; };
+      const groups = {}; list.forEach((x) => { const b = brandOf(x); (groups[b] = groups[b] || []).push(x); });
+      const rank = (b) => b === 'Apple' ? 0 : b === 'Samsung' ? 1 : b === 'Diğer' ? 3 : 2;
+      const brands = Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'tr'));
+      const ordered = [];
+      brands.forEach((b) => { const sp = el('div', 'bsep'); sp.append(el('b', '', b), el('i')); ordered.push(sp); groups[b].forEach((x) => ordered.push(x)); });
+      ordered.forEach((x) => {
+        if (x instanceof Element) { g.append(x); return; }
         const a = el('a', 'oc'); a.href = ROOT + 'cihaz.html?id=' + x.id;
         const ph = el('div', 'ph');
         if (x.foto) { const im = el('img'); im.loading = 'lazy'; im.alt = x.name || ''; im.src = FOTO + '?id=' + x.id + '&v=' + encodeURIComponent(x.foto); ph.append(im); } else ph.textContent = 'Fotoğraf yok';

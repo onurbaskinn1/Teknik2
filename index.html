@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TeknolifePlus">
 <title>TeknolifePlus</title>
-<meta name="tk-build" content="56e0b40d88bf">
+<meta name="tk-build" content="8e385896a90a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -754,7 +754,11 @@ Object.assign(Component.prototype, {
     body.push(...(list.length ? list.map(([ph, l]) => row(ph, l[0].name, ph, l.length + ' cihaz', () => this.setState({ cust: ph }))) : [empty('Müşteri bulunamadı.')]));
    }
   }
-  if (p === 'stok') {
+  if (p === 'stok' && (window.TEKNIK_CSONLY() || this.state.cs)) {
+   const t = window.TEKNIK_CSTABS(this); if (t) body.push(t);
+   body.push(...window.TEKNIK_CSTOK(this));
+  } else if (p === 'stok') {
+   { const t = window.TEKNIK_CSTABS(this); if (t) body.push(t); }
    const cap = window.TEKNIK_CAP('maliyet');
    const icon = (d, c) => h('svg', { 'aria-hidden': true, width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: c, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d }));
    const square = (aria, child, onClick, bg) => h('button', { 'aria-label': aria, title: aria, onClick, style: { width: 30, height: 30, flex: 'none', border: 0, borderRadius: 9, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 } }, child);
@@ -1234,7 +1238,7 @@ Object.assign(Component.prototype, {
  };
 
  // ---- roles: who sees which part of the app (kept in the shared database as x:team) ----
- const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['muhcihaz', 'Muhasebe (sadece cihaz)'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa'], ['kasam', 'Kendi kasası'], ['aksesuar', 'Aksesuar']];
+ const AREAS = [['onburo', 'Ön Büro'], ['stok', 'Stoklarım'], ['openAcc', 'Muhasebe'], ['muhcihaz', 'Muhasebe (sadece cihaz)'], ['cihaz', 'Cihazlarım'], ['kasa', 'Kasa'], ['kasam', 'Kendi kasası'], ['aksesuar', 'Aksesuar'], ['cstok', 'Cihaz stoğu']];
  const CAPS = [['iptal', 'Kayıt iptal etme'], ['teknik', 'Arıza tespiti ve onarım'], ['servisPara', 'Servis ücret ve ödemeleri'], ['maliyet', 'Maliyet ve kâr görme'], ['cihazSil', 'Vitrin cihazı silme'], ['kimlik', 'Kimlik fotoğraflarını görme']];
  const ROLES = { teknisyen: ['Teknisyen', ['stok'], ['iptal', 'teknik', 'servisPara']], onburo: ['Ön büro', ['onburo', 'cihaz', 'kasam'], []], yonetici: ['Yönetici', AREAS.map((a) => a[0]), CAPS.map((c) => c[0])], ozel: ['Özel', null, null] };
  const capsOf = (t) => (t && t.caps) || (ROLES[t && t.role] || [])[2] || [];
@@ -1271,10 +1275,28 @@ Object.assign(Component.prototype, {
   return out;
  };
  window.TEKNIK_PASSIVE = (app, d) => { const x = app.x(); app.put({ devices: x.devices.map((y) => y.id === d.id ? { ...y, passive: !d.passive } : y) }); };
-window.TEKNIK_BYBRAND = (list, mk) => {
+window.TEKNIK_BYBRAND = (list, mk, pri) => {
   const h = React.createElement, g = {}; list.forEach((d) => { const b = window.TEKNIK_BRANDOF(d); (g[b] = g[b] || []).push(d); });
-  const names = Object.keys(g).sort((a, b) => g[b].length - g[a].length || a.localeCompare(b, 'tr'));
+  const pr = (b) => { const i = (pri || []).indexOf(b); return i < 0 ? 99 : i; };
+  const names = Object.keys(g).sort((a, b) => pr(a) - pr(b) || g[b].length - g[a].length || a.localeCompare(b, 'tr'));
   const out = []; names.forEach((b) => { out.push(h('div', { key: 'bh' + b, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flex: 'none' } }, window.TEKNIK_BADGE(b, 28), h('span', { style: { fontSize: 15, fontWeight: 800 } }, b), h('span', { style: { fontSize: 11, fontWeight: 700, color: '#55555e', background: '#e4e4ea', borderRadius: 9, padding: '2px 8px' } }, g[b].length + ' adet'))); g[b].forEach((d) => out.push(mk(d))); });
+  return out;
+ };
+ window.TEKNIK_CSTABS = (app) => {
+  if (!window.TEKNIK_CSBOTH()) return null;
+  const h = React.createElement, cs = !!app.state.cs;
+  const tab = (t, on, v) => h('button', { key: t, onClick: () => app.setState({ cs: v }), style: { flex: 1, minHeight: 40, border: 0, borderRadius: 12, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, background: on ? '#111114' : '#ececf1', color: on ? '#fff' : '#0d0d12' } }, t);
+  return h('div', { key: 'cstabs', style: { display: 'flex', gap: 8, flex: 'none' } }, tab('Parça stoğum', !cs, false), tab('Cihaz stoğum', cs, true));
+ };
+ window.TEKNIK_CSTOK = (app) => {
+  const h = React.createElement, x = app.x();
+  const list = x.devices.filter((d) => !d.soldAt);
+  const val = list.filter((d) => !d.passive).reduce((t, d) => t + Number(d.price || 0), 0);
+  const out = [];
+  out.push(h('div', { key: 'cssum', style: { display: 'flex', gap: 8, flex: 'none' } },
+   [['Cihaz stoğu', list.length + ' adet'], ['Vitrin değeri', tl(val)]].map(([k, v]) => h('div', { key: k, style: { flex: 1, background: '#fff', borderRadius: 14, padding: '9px 10px', textAlign: 'center' } }, h('div', { style: { fontSize: 11, fontWeight: 700, color: '#55555e' } }, k), h('div', { style: { fontSize: 16, fontWeight: 800 } }, v)))));
+  if (!list.length) { out.push(empty('Stokta cihaz yok.')); return out; }
+  out.push(...window.TEKNIK_BYBRAND(list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr')), (d) => row(d.id, d.name, [gb(d.storage), d.ram ? d.ram + ' RAM' : '', d.color, d.passive ? 'Pasif' : ''].filter(Boolean).join(' · '), tl(d.price), () => { app.open('cihaz'); app.setState({ cust: d.id, form: {}, ask: null, err: '', soldView: false, slide: {} }); }), ['Apple', 'Samsung', 'Xiaomi', 'Oppo']));
   return out;
  };
  window.TEKNIK_DEVCHECK = (f) => { if (!f.brand) return 'Marka seçin.'; if (f.gar === 'var') { const g = Number(f.garay); if (!g) return 'Garanti ay sayısını girin.'; if (g > 120) return 'Garanti süresi en fazla 120 ay olabilir.'; } if (window.TEKNIK_ISIPH(f) && f.pil) { const p = Number(f.pil); if (p < 1 || p > 100) return 'Pil sağlığı 1 ile 100 arasında olmalı.'; } return ''; };
@@ -1677,6 +1699,8 @@ window.TEKNIK_SOLDINFO = (app, d) => {
  window.TEKNIK_CAP = (c) => !session || isAdmin() || capsOf(mine()).includes(c);
  window.TEKNIK_SOLDME = (d) => !session || d.soldBy === userOf(session.email);
  window.TEKNIK_ACCFULL = () => !session || isAdmin() || (mine().allow || []).includes('openAcc');
+ window.TEKNIK_CSONLY = () => !!session && !isAdmin() && !(mine().allow || []).includes('stok') && (mine().allow || []).includes('cstok');
+ window.TEKNIK_CSBOTH = () => !session || isAdmin() || ((mine().allow || []).includes('stok') && (mine().allow || []).includes('cstok'));
  window.TEKNIK_CAN = (k) => {
   k = PAGE_KEY[k] || k;
   if (!session || ['openForm', 'openService'].includes(k) || !AREAS.concat([['teknisyen']]).some((a) => a[0] === k)) return true;
@@ -1684,6 +1708,7 @@ window.TEKNIK_SOLDINFO = (app, d) => {
   if (k === 'teknisyen') return false;
   if (k === 'kasa') return (mine().allow || []).some((a) => a === 'kasa' || a === 'kasam');
   if (k === 'openAcc') return (mine().allow || []).some((a) => a === 'openAcc' || a === 'muhcihaz');
+  if (k === 'stok') return (mine().allow || []).some((a) => a === 'stok' || a === 'cstok');
   return (mine().allow || []).includes(k);
  };
  const open0 = Component.prototype.open;
@@ -1850,7 +1875,7 @@ window.TEKNIK_SOLDINFO = (app, d) => {
 })();
 ReactDOM.createRoot(document.getElementById('app')).render(h(Component));
 </script>
-<script>(()=>{const B="56e0b40d88bf";if(!B)return;const K="tk-upd";let busy=false;
+<script>(()=>{const B="8e385896a90a";if(!B)return;const K="tk-upd";let busy=false;
 const check=async()=>{if(busy||document.hidden||document.body.classList.contains("kb"))return;busy=true;try{const r=await fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="tk-build" content="([a-z0-9]+)"/);
 if(m&&m[1]!==B){let last=null;try{last=sessionStorage.getItem(K)}catch(e){}if(last!==m[1]){try{sessionStorage.setItem(K,m[1])}catch(e){}location.replace(location.pathname+"?v="+m[1])}}}catch(e){}busy=false};
 document.addEventListener("visibilitychange",check);window.addEventListener("pageshow",check);setInterval(check,8000);check()})()</script><style>body.kb nav,body.kb .tk-fab{display:none!important}</style><script>(()=>{const on=(e)=>{const t=e.target;return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|file|submit)$/.test(t.type||"")};let tm;
